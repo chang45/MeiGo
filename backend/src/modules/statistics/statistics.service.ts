@@ -50,8 +50,6 @@ export class StatisticsService {
       rejectedMerchants: byStatus.rejected,
       totalCategories,
       enabledCategories,
-      todayOrders: 0,
-      todayRevenue: 0,
     };
   }
 }

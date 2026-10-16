@@ -1,0 +1,46 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+
+/**
+ * 更新店铺信息的请求 DTO，所有字段均可选。
+ */
+export class UpdateMerchantDto {
+  @ApiPropertyOptional({ description: '店铺名称' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: '店铺名称不能为空' })
+  @MaxLength(100, { message: '店铺名称不能超过 100 个字符' })
+  name?: string;
+
+  @ApiPropertyOptional({ description: '联系人' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: '联系人不能为空' })
+  @MaxLength(50, { message: '联系人不能超过 50 个字符' })
+  contactName?: string;
+
+  @ApiPropertyOptional({ description: '联系电话' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: '联系电话不能为空' })
+  @MaxLength(20, { message: '联系电话不能超过 20 个字符' })
+  phone?: string;
+
+  @ApiPropertyOptional({ description: '店铺地址' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: '店铺地址不能为空' })
+  @MaxLength(200, { message: '店铺地址不能超过 200 个字符' })
+  address?: string;
+
+  @ApiPropertyOptional({ description: '店铺简介' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500, { message: '店铺简介不能超过 500 个字符' })
+  description?: string;
+
+  @ApiPropertyOptional({ description: '是否营业中' })
+  @IsOptional()
+  @IsBoolean({ message: 'isOpen 必须是布尔值' })
+  isOpen?: boolean;
+}

@@ -7,8 +7,8 @@
 目前已实现的功能模块：
 
 - 用户认证与权限：注册（消费者 / 商家 / 骑手）、登录、JWT 鉴权、基于角色的访问控制（RBAC）
-- 商家店铺：入驻申请、平台审核、一个商家只能注册一个店铺
-- 骑手配送：待接单、接单、开始配送、确认送达，完整的订单状态流转
+- 商家店铺：入驻申请、平台审核、店铺资料管理、营业状态、商品管理、订单处理，一个商家只能注册一个店铺
+- 骑手配送：待取货订单、取货配送、确认送达，完整的订单状态流转
 - 平台管理：商家审核、分类管理、平台数据统计
 
 ## 技术栈
@@ -26,6 +26,7 @@
 │   ├── src/modules/category/# 分类管理
 │   ├── src/modules/merchant/# 商家店铺
 │   ├── src/modules/order/   # 订单与骑手配送
+│   ├── src/modules/product/ # 商品管理
 │   ├── src/modules/statistics/ # 平台统计
 │   └── src/database/migrations/ # 数据库迁移
 ├── frontend/                # React 前端
@@ -126,14 +127,20 @@ npm run dev
 
 - POST /api/merchants/apply：提交 / 重新提交店铺申请
 - GET /api/merchants/me：查询当前商家的店铺
+- PATCH /api/merchants/me：更新店铺资料与营业状态
+- GET /api/merchants/products：商品列表，POST /api/merchants/products：新增商品
+- PATCH /api/merchants/products/:id：更新商品，DELETE /api/merchants/products/:id：删除商品
+- GET /api/merchants/orders：本店订单列表
+- POST /api/merchants/orders/:id/accept：接单（pending → accepted）
+- POST /api/merchants/orders/:id/ready：出餐（accepted → ready）
 
 ### 骑手（需要 rider 角色）
 
-- GET /api/rider/orders/available：待接订单
+- GET /api/rider/orders/available：待取货订单
 - GET /api/rider/orders/mine：我配送中的订单
 - GET /api/rider/orders/history：我的配送记录
-- POST /api/rider/orders/:id/accept：接单
-- POST /api/rider/orders/:id/status：更新配送状态（delivering / completed）
+- POST /api/rider/orders/:id/accept：取货并开始配送（ready → delivering）
+- POST /api/rider/orders/:id/deliver：确认送达（delivering → completed）
 
 ### 平台管理（接口已提供，鉴权可按需补充）
 
@@ -146,16 +153,17 @@ npm run dev
 ## 订单状态机
 
 ```
-pending(待接单) → accepted(已接单) → delivering(配送中) → completed(已送达)
+pending(待商家接单) → accepted(备餐中) → ready(待骑手取货) → delivering(配送中) → completed(已送达)
 ```
 
-骑手操作对应状态流转：
+状态流转：
 
-- 接单：pending → accepted
-- 开始配送：accepted → delivering
-- 确认送达：delivering → completed
+- 商家接单：pending → accepted
+- 商家出餐：accepted → ready
+- 骑手取货：ready → delivering
+- 骑手送达：delivering → completed
 
-接单接口使用条件更新，同一订单只会被一名骑手领取，避免重复接单。
+取货接口使用条件更新，同一订单只会被一名骑手领取，避免重复接单。
 
 ## 一个商家只能一个店铺
 

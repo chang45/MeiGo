@@ -31,6 +31,9 @@ export class Merchant {
   @Column({ type: 'varchar', length: 20, default: 'pending' })
   status!: MerchantStatus;
 
+  @Column({ name: 'is_open', type: 'boolean', default: true })
+  isOpen!: boolean;
+
   @Column({ name: 'reject_reason', type: 'varchar', length: 200, nullable: true })
   rejectReason!: string | null;
 

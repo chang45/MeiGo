@@ -17,20 +17,6 @@ export function reviewMerchant(id: number, body: { approve: boolean; reason?: st
   return http.post<ApiEnvelope<Merchant>>(`/admin/merchants/${id}/review`, body).then(unwrap);
 }
 
-export function applyMerchant(body: {
-  name: string;
-  contactName: string;
-  phone: string;
-  address: string;
-  description?: string;
-}): Promise<Merchant> {
-  return http.post<ApiEnvelope<Merchant>>('/merchants/apply', body).then(unwrap);
-}
-
-export function fetchMyStore(): Promise<Merchant | null> {
-  return http.get<ApiEnvelope<Merchant | null>>('/merchants/me').then(unwrap);
-}
-
 export function fetchCategories(): Promise<Category[]> {
   return http.get<ApiEnvelope<Category[]>>('/admin/categories').then(unwrap);
 }

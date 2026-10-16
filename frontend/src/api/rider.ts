@@ -19,6 +19,6 @@ export function acceptOrder(id: number): Promise<Order> {
   return http.post<ApiEnvelope<Order>>(`/rider/orders/${id}/accept`).then(unwrap);
 }
 
-export function updateOrderStatus(id: number, status: 'delivering' | 'completed'): Promise<Order> {
-  return http.post<ApiEnvelope<Order>>(`/rider/orders/${id}/status`, { status }).then(unwrap);
+export function deliverOrder(id: number): Promise<Order> {
+  return http.post<ApiEnvelope<Order>>(`/rider/orders/${id}/deliver`).then(unwrap);
 }

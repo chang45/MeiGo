@@ -1,10 +1,10 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-export type OrderStatus = 'pending' | 'accepted' | 'delivering' | 'completed';
+export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
 
 /**
  * 订单领域实体，与表 orders 对应。
- * 状态机：pending（待接单）→ accepted（已接单）→ delivering（配送中）→ completed（已送达）。
+ * 状态机：pending（待商家接单）→ accepted（备餐中）→ ready（待骑手取货）→ delivering（配送中）→ completed（已送达）。
  */
 @Entity('orders')
 export class Order {
@@ -28,6 +28,18 @@ export class Order {
 
   @Column({ name: 'delivery_address', type: 'varchar', length: 200 })
   deliveryAddress!: string;
+
+  @Column({
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 0,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
+  amount!: number;
 
   @Column({ type: 'varchar', length: 20, default: 'pending' })
   status!: OrderStatus;

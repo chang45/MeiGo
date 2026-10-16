@@ -8,7 +8,14 @@ import Forbidden from '../pages/Forbidden';
 import NotFound from '../pages/NotFound';
 import ConsumerHome from '../pages/role/ConsumerHome';
 import MerchantHome from '../pages/role/MerchantHome';
+import MerchantStorePage from '../pages/role/merchant/MerchantStorePage';
+import MerchantProductsPage from '../pages/role/merchant/MerchantProductsPage';
+import MerchantOrdersPage from '../pages/role/merchant/MerchantOrdersPage';
+import MerchantRevenuePage from '../pages/role/merchant/MerchantRevenuePage';
 import RiderHome from '../pages/role/RiderHome';
+import RiderAvailablePage from '../pages/role/rider/RiderAvailablePage';
+import RiderDeliveringPage from '../pages/role/rider/RiderDeliveringPage';
+import RiderHistoryPage from '../pages/role/rider/RiderHistoryPage';
 import AdminHome from '../pages/role/AdminHome';
 import MerchantReview from '../pages/role/MerchantReview';
 import CategoryManage from '../pages/role/CategoryManage';
@@ -35,11 +42,18 @@ export default function AppRouter() {
       <Route element={<RequireAuth roles={['merchant']} />}>
         <Route element={<ConsoleLayout />}>
           <Route path="merchant" element={<MerchantHome />} />
+          <Route path="merchant/store" element={<MerchantStorePage />} />
+          <Route path="merchant/products" element={<MerchantProductsPage />} />
+          <Route path="merchant/orders" element={<MerchantOrdersPage />} />
+          <Route path="merchant/revenue" element={<MerchantRevenuePage />} />
         </Route>
       </Route>
       <Route element={<RequireAuth roles={['rider']} />}>
         <Route element={<ConsoleLayout />}>
           <Route path="rider" element={<RiderHome />} />
+          <Route path="rider/available" element={<RiderAvailablePage />} />
+          <Route path="rider/delivering" element={<RiderDeliveringPage />} />
+          <Route path="rider/history" element={<RiderHistoryPage />} />
         </Route>
       </Route>
       <Route element={<RequireAuth roles={['admin']} />}>

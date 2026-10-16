@@ -36,10 +36,8 @@ export default function PlatformStats() {
       <Card title="商家审核进度" className="workspace-card">
         <Progress percent={approvedPercent} status={approvedPercent === 100 ? 'success' : 'active'} />
         <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-          <Col xs={12} md={6}><Statistic title="已驳回商家" value={data?.rejectedMerchants ?? 0} /></Col>
-          <Col xs={12} md={6}><Statistic title="启用分类" value={data?.enabledCategories ?? 0} /></Col>
-          <Col xs={12} md={6}><Statistic title="今日订单" value={data?.todayOrders ?? 0} /></Col>
-          <Col xs={12} md={6}><Statistic title="今日交易额" value={data?.todayRevenue ?? 0} prefix="¥" /></Col>
+          <Col xs={12} md={12}><Statistic title="已驳回商家" value={data?.rejectedMerchants ?? 0} /></Col>
+          <Col xs={12} md={12}><Statistic title="启用分类" value={data?.enabledCategories ?? 0} /></Col>
         </Row>
       </Card>
     </>

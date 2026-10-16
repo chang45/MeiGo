@@ -1,8 +1,21 @@
+import { useEffect, useState } from 'react';
 import { Avatar, Button, Layout, Menu, Space, Tag, Typography } from 'antd';
 import type { MenuProps } from 'antd';
-import { ArrowLeftOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  AppstoreOutlined,
+  ArrowLeftOutlined,
+  CarOutlined,
+  CheckCircleOutlined,
+  DollarOutlined,
+  InboxOutlined,
+  LogoutOutlined,
+  ShopOutlined,
+  ShoppingCartOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ROLE_HOME, ROLE_LABELS, type Role } from '../types/auth';
+import { fetchMyStore } from '../api/merchant';
+import { ROLE_LABELS, type Role } from '../types/auth';
 import { useAuthStore } from '../store/auth';
 
 const { Header, Sider, Content } = Layout;
@@ -14,17 +27,11 @@ const workspaceMenus: Record<Role, MenuProps['items']> = {
     { key: 'consumer-orders', label: '我的订单', disabled: true },
     { key: 'consumer-reviews', label: '我的评价', disabled: true },
   ],
-  merchant: [
-    { key: '/merchant', label: '工作台' },
-    { key: 'merchant-store', label: '店铺管理', disabled: true },
-    { key: 'merchant-products', label: '商品管理', disabled: true },
-    { key: 'merchant-orders', label: '订单处理', disabled: true },
-  ],
+  merchant: [],
   rider: [
-    { key: '/rider', label: '工作台' },
-    { key: 'rider-orders', label: '待接单', disabled: true },
-    { key: 'rider-delivery', label: '配送状态', disabled: true },
-    { key: 'rider-history', label: '配送记录', disabled: true },
+    { key: '/rider/available', label: '待接订单', icon: <InboxOutlined /> },
+    { key: '/rider/delivering', label: '配送中', icon: <CarOutlined /> },
+    { key: '/rider/history', label: '配送记录', icon: <CheckCircleOutlined /> },
   ],
   admin: [
     { key: '/admin', label: '数据看板' },
@@ -39,10 +46,50 @@ export default function ConsoleLayout() {
   const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const [storeApproved, setStoreApproved] = useState(false);
+
+  useEffect(() => {
+    if (user?.role !== 'merchant') {
+      return;
+    }
+    let cancelled = false;
+    fetchMyStore()
+      .then((store) => {
+        if (!cancelled) {
+          setStoreApproved(store?.status === 'approved');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStoreApproved(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.role]);
 
   if (!user) {
     return null;
   }
+
+  const merchantItems: MenuProps['items'] = storeApproved
+    ? [
+        { key: '/merchant/store', label: '店铺管理', icon: <ShopOutlined /> },
+        { key: '/merchant/products', label: '商品管理', icon: <AppstoreOutlined /> },
+        { key: '/merchant/orders', label: '订单处理', icon: <ShoppingCartOutlined /> },
+        { key: '/merchant/revenue', label: '今日营收', icon: <DollarOutlined /> },
+      ]
+    : [{ key: '/merchant', label: '工作台', icon: <UserOutlined /> }];
+
+  const menuItems = user.role === 'merchant' ? merchantItems : workspaceMenus[user.role];
+
+  const pageTitle =
+    user.role === 'merchant'
+      ? storeApproved
+        ? '商家中心'
+        : '商家工作台'
+      : `${ROLE_LABELS[user.role]}工作台`;
 
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
     if (key.startsWith('/')) {
@@ -65,7 +112,7 @@ export default function ConsoleLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          items={workspaceMenus[user.role]}
+          items={menuItems}
           onClick={handleMenuClick}
         />
       </Sider>
@@ -89,7 +136,7 @@ export default function ConsoleLayout() {
           </Space>
         </Header>
         <Content className="console-content">
-          <Title level={3}>{ROLE_LABELS[user.role]}工作台</Title>
+          <Title level={3}>{pageTitle}</Title>
           <Outlet />
         </Content>
       </Layout>

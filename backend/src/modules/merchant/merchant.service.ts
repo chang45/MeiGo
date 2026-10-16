@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,7 +10,8 @@ import { DataSource } from 'typeorm';
 import { ApplyMerchantDto } from './dto/apply-merchant.dto';
 import { MerchantResponseDto } from './dto/merchant-response.dto';
 import { ReviewMerchantDto } from './dto/review-merchant.dto';
-import { MerchantStatus } from './entities/merchant.entity';
+import { UpdateMerchantDto } from './dto/update-merchant.dto';
+import { Merchant, MerchantStatus } from './entities/merchant.entity';
 import { MerchantRepository } from './merchant.repository';
 
 const ALLOWED_STATUS: MerchantStatus[] = ['pending', 'approved', 'rejected'];
@@ -62,6 +64,39 @@ export class MerchantService {
   async findMyStore(ownerId: number): Promise<MerchantResponseDto | null> {
     const entity = await this.merchantRepository.findOneByOwner(ownerId);
     return entity ? MerchantResponseDto.from(entity) : null;
+  }
+
+  /** 查询并校验当前商家已审核通过的店铺。 */
+  async requireApprovedStore(ownerId: number): Promise<Merchant> {
+    const store = await this.merchantRepository.findOneByOwner(ownerId);
+    if (!store) {
+      throw new ForbiddenException('请先完成店铺入驻');
+    }
+    if (store.status !== 'approved') {
+      throw new ForbiddenException('店铺审核通过后才能进行此操作');
+    }
+    return store;
+  }
+
+  /** 更新当前商家的店铺信息。 */
+  async updateMyStore(ownerId: number, dto: UpdateMerchantDto): Promise<MerchantResponseDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const store = await this.merchantRepository.findOneByOwner(ownerId);
+      if (!store) {
+        throw new NotFoundException('店铺不存在');
+      }
+      if (store.status !== 'approved') {
+        throw new ForbiddenException('店铺审核通过后才能修改店铺信息');
+      }
+      if (dto.name !== undefined) store.name = dto.name;
+      if (dto.contactName !== undefined) store.contactName = dto.contactName;
+      if (dto.phone !== undefined) store.phone = dto.phone;
+      if (dto.address !== undefined) store.address = dto.address;
+      if (dto.description !== undefined) store.description = dto.description ?? null;
+      if (dto.isOpen !== undefined) store.isOpen = dto.isOpen;
+      const saved = await manager.save(store);
+      return MerchantResponseDto.from(saved);
+    });
   }
 
   /** 按状态查询商家列表。 */

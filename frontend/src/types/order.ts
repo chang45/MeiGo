@@ -1,4 +1,4 @@
-export type OrderStatus = 'pending' | 'accepted' | 'delivering' | 'completed';
+export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
 
 export interface Order {
   id: number;
@@ -7,6 +7,7 @@ export interface Order {
   customerName: string;
   customerPhone: string;
   deliveryAddress: string;
+  city: string | null;
   status: OrderStatus;
   createTime: string;
   acceptedAt: string | null;
@@ -14,8 +15,9 @@ export interface Order {
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: '待接单',
-  accepted: '已接单',
+  pending: '待商家接单',
+  accepted: '备餐中',
+  ready: '待骑手取货',
   delivering: '配送中',
   completed: '已送达',
 };

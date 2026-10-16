@@ -16,10 +16,25 @@ export interface Merchant {
   contactName: string;
   phone: string;
   address: string;
+  city: string | null;
   description: string | null;
   status: MerchantStatus;
+  isOpen: boolean;
   rejectReason: string | null;
   reviewedAt: string | null;
+  createTime: string;
+  updateTime: string;
+}
+
+export interface Product {
+  id: number;
+  merchantId: number;
+  name: string;
+  price: number;
+  description: string | null;
+  category: string | null;
+  stock: number;
+  enabled: boolean;
   createTime: string;
   updateTime: string;
 }
@@ -31,6 +46,10 @@ export interface StatisticsOverview {
   rejectedMerchants: number;
   totalCategories: number;
   enabledCategories: number;
-  todayOrders: number;
+}
+
+export interface RevenueOverview {
   todayRevenue: number;
+  todayOrders: number;
+  todayCompleted: number;
 }

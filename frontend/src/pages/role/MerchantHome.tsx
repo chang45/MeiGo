@@ -13,8 +13,9 @@ import {
   Typography,
   message,
 } from 'antd';
-import { AppstoreOutlined, ReloadOutlined, ShopOutlined, ShoppingCartOutlined } from '@ant-design/icons';
-import { applyMerchant, errorMessage, fetchMyStore } from '../../api/admin';
+import { ReloadOutlined } from '@ant-design/icons';
+import { Navigate } from 'react-router-dom';
+import { applyMerchant, errorMessage, fetchMyStore } from '../../api/merchant';
 import type { Merchant } from '../../types/admin';
 
 const { Paragraph } = Typography;
@@ -85,6 +86,11 @@ export default function MerchantHome() {
 
   if (loading) {
     return <Spin style={{ display: 'block', marginTop: 48 }} />;
+  }
+
+  // 店铺已注册通过后，工作台不再展示，跳转到店铺管理。
+  if (store?.status === 'approved') {
+    return <Navigate to="/merchant/store" replace />;
   }
 
   const showForm = !store || editing;
@@ -179,36 +185,9 @@ export default function MerchantHome() {
               </Descriptions>
             </Card>
           )}
-
-          {store?.status === 'approved' ? (
-            <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-              <Col xs={24} sm={8}>
-                <Card>
-                  <div className="workspace-icon"><ShopOutlined /></div>
-                  <strong>店铺管理</strong>
-                  <Paragraph type="secondary">设置营业状态和店铺信息</Paragraph>
-                </Card>
-              </Col>
-              <Col xs={24} sm={8}>
-                <Card>
-                  <div className="workspace-icon"><AppstoreOutlined /></div>
-                  <strong>商品管理</strong>
-                  <Paragraph type="secondary">维护商品和菜单</Paragraph>
-                </Card>
-              </Col>
-              <Col xs={24} sm={8}>
-                <Card>
-                  <div className="workspace-icon"><ShoppingCartOutlined /></div>
-                  <strong>订单处理</strong>
-                  <Paragraph type="secondary">查看并处理顾客订单</Paragraph>
-                </Card>
-              </Col>
-            </Row>
-          ) : (
-            <Paragraph type="secondary" style={{ marginTop: 16 }}>
-              审核通过后即可使用店铺管理、商品管理、订单处理等功能。
-            </Paragraph>
-          )}
+          <Paragraph type="secondary" style={{ marginTop: 16 }}>
+            审核通过后即可使用店铺管理、商品管理、订单处理、今日营收等功能。
+          </Paragraph>
         </>
       )}
     </>

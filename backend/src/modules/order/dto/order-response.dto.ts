@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { detectCity } from '../../../common/utils/city';
 import { Order, OrderStatus } from '../entities/order.entity';
 
 /**
@@ -23,6 +24,12 @@ export class OrderResponseDto {
   @ApiProperty()
   deliveryAddress!: string;
 
+  @ApiProperty({ nullable: true })
+  city!: string | null;
+
+  @ApiProperty()
+  amount!: number;
+
   @ApiProperty()
   status!: OrderStatus;
 
@@ -43,6 +50,8 @@ export class OrderResponseDto {
     dto.customerName = entity.customerName;
     dto.customerPhone = entity.customerPhone;
     dto.deliveryAddress = entity.deliveryAddress;
+    dto.city = detectCity(entity.deliveryAddress);
+    dto.amount = entity.amount;
     dto.status = entity.status;
     dto.createTime = entity.createTime;
     dto.acceptedAt = entity.acceptedAt;

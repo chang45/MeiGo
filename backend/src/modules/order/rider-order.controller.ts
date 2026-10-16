@@ -1,11 +1,10 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { OrderResponseDto } from './dto/order-response.dto';
-import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { OrderService } from './order.service';
 
 /**
@@ -20,7 +19,7 @@ export class RiderOrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Get('available')
-  @ApiOperation({ summary: '可接订单列表' })
+  @ApiOperation({ summary: '可接订单列表（待取货）' })
   available(): Promise<OrderResponseDto[]> {
     return this.orderService.findAvailable();
   }
@@ -38,7 +37,7 @@ export class RiderOrderController {
   }
 
   @Post(':id/accept')
-  @ApiOperation({ summary: '接单' })
+  @ApiOperation({ summary: '取货并开始配送（ready → delivering）' })
   accept(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload,
@@ -46,13 +45,12 @@ export class RiderOrderController {
     return this.orderService.accept(id, user.sub);
   }
 
-  @Post(':id/status')
-  @ApiOperation({ summary: '更新配送状态（delivering / completed）' })
-  updateStatus(
+  @Post(':id/deliver')
+  @ApiOperation({ summary: '确认送达（delivering → completed）' })
+  deliver(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateOrderStatusDto,
   ): Promise<OrderResponseDto> {
-    return this.orderService.updateStatus(id, user.sub, dto.status);
+    return this.orderService.deliver(id, user.sub);
   }
 }
