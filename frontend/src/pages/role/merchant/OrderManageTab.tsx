@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button, Empty, List, Segmented, Space, Tag, Typography, message } from 'antd';
 import { confirmMerchantOrder, errorMessage, fetchStoreOrders, markOrderReady } from '../../../api/merchant';
 import { ORDER_STATUS_LABELS, type Order, type OrderStatus } from '../../../types/order';
+import { formatDistanceKm } from '../../../utils/distance';
 
 const { Paragraph } = Typography;
 
@@ -112,6 +113,12 @@ export default function OrderManageTab() {
                     <>
                       <div>顾客：{order.customerName}（{order.customerPhone}）</div>
                       <div>配送地址：{order.deliveryAddress}</div>
+                      <div>
+                        商家距顾客：{formatDistanceKm(order.merchantToCustomerDistanceKm)}
+                        {order.riderToCustomerDistanceKm != null && (
+                          <span>　骑手距顾客：{formatDistanceKm(order.riderToCustomerDistanceKm)}</span>
+                        )}
+                      </div>
                     </>
                   }
                 />

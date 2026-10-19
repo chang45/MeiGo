@@ -16,6 +16,8 @@ export interface Merchant {
   contactName: string;
   phone: string;
   address: string;
+  latitude: number | null;
+  longitude: number | null;
   city: string | null;
   description: string | null;
   status: MerchantStatus;

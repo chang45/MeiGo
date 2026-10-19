@@ -1,6 +1,7 @@
 import { Empty, List, Space, Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { ORDER_STATUS_LABELS, type Order, type OrderStatus } from '../../../types/order';
+import { formatDistanceKm } from '../../../utils/distance';
 
 const STATUS_COLOR: Record<OrderStatus, string> = {
   pending: 'default',
@@ -38,6 +39,15 @@ export default function RiderOrderList({ orders, loading, emptyText, renderActio
                 <div>订单号：{order.orderNo}</div>
                 <div>顾客：{order.customerName}（{order.customerPhone}）</div>
                 <div>配送地址：{order.deliveryAddress}</div>
+                <div>
+                  商家距顾客：{formatDistanceKm(order.merchantToCustomerDistanceKm)}
+                  {order.riderToCustomerDistanceKm != null && (
+                    <span>
+                      　骑手距商家：{formatDistanceKm(order.riderToMerchantDistanceKm)}
+                      　骑手距顾客：{formatDistanceKm(order.riderToCustomerDistanceKm)}
+                    </span>
+                  )}
+                </div>
               </>
             }
           />

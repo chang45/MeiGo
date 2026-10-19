@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { nullableFloatTransformer } from '../../../common/utils/geo';
 
 export type UserRole = 'consumer' | 'merchant' | 'rider' | 'admin';
 
@@ -21,6 +22,24 @@ export class User {
 
   @Column({ type: 'varchar', length: 20, default: 'consumer' })
   role!: UserRole;
+
+  @Column({
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  latitude!: number | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  longitude!: number | null;
 
   @CreateDateColumn({ name: 'create_time' })
   createTime!: Date;

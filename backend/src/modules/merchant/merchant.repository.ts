@@ -15,7 +15,14 @@ export class MerchantRepository {
   ) {}
 
   create(dto: ApplyMerchantDto, ownerId: number): Merchant {
-    return this.repo.create({ ...dto, description: dto.description ?? null, status: 'pending', ownerId });
+    return this.repo.create({
+      ...dto,
+      latitude: dto.latitude ?? null,
+      longitude: dto.longitude ?? null,
+      description: dto.description ?? null,
+      status: 'pending',
+      ownerId,
+    });
   }
 
   findAll(status?: MerchantStatus): Promise<Merchant[]> {

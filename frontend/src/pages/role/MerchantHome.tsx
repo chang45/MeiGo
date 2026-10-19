@@ -7,6 +7,7 @@ import {
   Descriptions,
   Form,
   Input,
+  InputNumber,
   Row,
   Spin,
   Tag,
@@ -25,6 +26,8 @@ interface ApplyFormValues {
   contactName: string;
   phone: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description?: string;
 }
 
@@ -65,6 +68,8 @@ export default function MerchantHome() {
       contactName: store.contactName,
       phone: store.phone,
       address: store.address,
+      latitude: store.latitude,
+      longitude: store.longitude,
       description: store.description ?? undefined,
     });
     setEditing(true);
@@ -150,6 +155,16 @@ export default function MerchantHome() {
               <Col xs={24} sm={12}>
                 <Form.Item name="address" label="店铺地址" rules={[{ required: true, message: '请输入店铺地址' }]}>
                   <Input placeholder="店铺地址" />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item name="latitude" label="店铺纬度" extra="用于计算距离，选填">
+                  <InputNumber style={{ width: '100%' }} placeholder="如 31.2304" min={-90} max={90} step={0.0001} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={12}>
+                <Form.Item name="longitude" label="店铺经度" extra="用于计算距离，选填">
+                  <InputNumber style={{ width: '100%' }} placeholder="如 121.4737" min={-180} max={180} step={0.0001} />
                 </Form.Item>
               </Col>
               <Col span={24}>

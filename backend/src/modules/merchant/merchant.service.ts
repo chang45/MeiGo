@@ -44,6 +44,8 @@ export class MerchantService {
         existing.contactName = dto.contactName;
         existing.phone = dto.phone;
         existing.address = dto.address;
+        existing.latitude = dto.latitude ?? null;
+        existing.longitude = dto.longitude ?? null;
         existing.description = dto.description ?? null;
         existing.status = 'pending';
         existing.rejectReason = null;
@@ -92,6 +94,8 @@ export class MerchantService {
       if (dto.contactName !== undefined) store.contactName = dto.contactName;
       if (dto.phone !== undefined) store.phone = dto.phone;
       if (dto.address !== undefined) store.address = dto.address;
+      if (dto.latitude !== undefined) store.latitude = dto.latitude;
+      if (dto.longitude !== undefined) store.longitude = dto.longitude;
       if (dto.description !== undefined) store.description = dto.description ?? null;
       if (dto.isOpen !== undefined) store.isOpen = dto.isOpen;
       const saved = await manager.save(store);

@@ -1,5 +1,6 @@
 import { Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
@@ -20,24 +21,28 @@ export class RiderOrderController {
 
   @Get('available')
   @ApiOperation({ summary: '可接订单列表（待取货）' })
-  available(): Promise<OrderResponseDto[]> {
-    return this.orderService.findAvailable();
+  @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
+  available(@CurrentUser() user: JwtPayload): Promise<OrderResponseDto[]> {
+    return this.orderService.findAvailable(user.sub);
   }
 
   @Get('mine')
   @ApiOperation({ summary: '我配送中的订单' })
+  @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
   mine(@CurrentUser() user: JwtPayload): Promise<OrderResponseDto[]> {
     return this.orderService.findMine(user.sub);
   }
 
   @Get('history')
   @ApiOperation({ summary: '我的配送记录' })
+  @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
   history(@CurrentUser() user: JwtPayload): Promise<OrderResponseDto[]> {
     return this.orderService.findHistory(user.sub);
   }
 
   @Post(':id/accept')
   @ApiOperation({ summary: '取货并开始配送（ready → delivering）' })
+  @ApiEnvelopeCreated(OrderResponseDto)
   accept(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload,
@@ -47,6 +52,7 @@ export class RiderOrderController {
 
   @Post(':id/deliver')
   @ApiOperation({ summary: '确认送达（delivering → completed）' })
+  @ApiEnvelopeCreated(OrderResponseDto)
   deliver(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload,

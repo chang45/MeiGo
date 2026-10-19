@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
@@ -22,6 +23,7 @@ export class MerchantController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('merchant')
   @ApiOperation({ summary: '商家入驻申请' })
+  @ApiEnvelopeCreated(MerchantResponseDto)
   apply(@CurrentUser() user: JwtPayload, @Body() dto: ApplyMerchantDto): Promise<MerchantResponseDto> {
     return this.merchantService.apply(user.sub, dto);
   }
@@ -30,6 +32,7 @@ export class MerchantController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('merchant')
   @ApiOperation({ summary: '查询当前商家的店铺' })
+  @ApiEnvelopeOk(MerchantResponseDto, { nullable: true })
   myStore(@CurrentUser() user: JwtPayload): Promise<MerchantResponseDto | null> {
     return this.merchantService.findMyStore(user.sub);
   }
@@ -38,6 +41,7 @@ export class MerchantController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('merchant')
   @ApiOperation({ summary: '更新当前商家的店铺信息' })
+  @ApiEnvelopeOk(MerchantResponseDto)
   updateMyStore(
     @CurrentUser() user: JwtPayload,
     @Body() dto: UpdateMerchantDto,

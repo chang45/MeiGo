@@ -1,5 +1,6 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
@@ -24,6 +25,7 @@ export class MerchantRevenueController {
 
   @Get('overview')
   @ApiOperation({ summary: '今日营收概览' })
+  @ApiEnvelopeOk(RevenueOverviewDto)
   async overview(@CurrentUser() user: JwtPayload): Promise<RevenueOverviewDto> {
     const store = await this.merchantService.requireApprovedStore(user.sub);
     return this.orderService.getRevenueOverview(store.id);

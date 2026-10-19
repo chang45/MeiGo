@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 /**
  * 商家入驻申请的请求 DTO。
@@ -28,6 +28,20 @@ export class ApplyMerchantDto {
   @IsNotEmpty({ message: '店铺地址不能为空' })
   @MaxLength(200, { message: '店铺地址不能超过 200 个字符' })
   address!: string;
+
+  @ApiPropertyOptional({ description: '纬度（-90 ~ 90）', example: 31.2304 })
+  @IsOptional()
+  @IsNumber({}, { message: '纬度必须是数字' })
+  @Min(-90, { message: '纬度不能小于 -90' })
+  @Max(90, { message: '纬度不能大于 90' })
+  latitude?: number;
+
+  @ApiPropertyOptional({ description: '经度（-180 ~ 180）', example: 121.4737 })
+  @IsOptional()
+  @IsNumber({}, { message: '经度必须是数字' })
+  @Min(-180, { message: '经度不能小于 -180' })
+  @Max(180, { message: '经度不能大于 180' })
+  longitude?: number;
 
   @ApiPropertyOptional({ description: '店铺简介' })
   @IsOptional()

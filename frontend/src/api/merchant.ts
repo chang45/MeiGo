@@ -9,6 +9,8 @@ export function applyMerchant(body: {
   contactName: string;
   phone: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description?: string;
 }): Promise<Merchant> {
   return http.post<ApiEnvelope<Merchant>>('/merchants/apply', body).then(unwrap);
@@ -23,6 +25,8 @@ export function updateStore(body: {
   contactName?: string;
   phone?: string;
   address?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description?: string;
   isOpen?: boolean;
 }): Promise<Merchant> {

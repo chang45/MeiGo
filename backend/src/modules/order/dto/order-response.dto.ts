@@ -1,6 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { detectCity } from '../../../common/utils/city';
+import { distanceInKm, roundDistance } from '../../../common/utils/geo';
+import { User } from '../../auth/entities/user.entity';
+import { Merchant } from '../../merchant/entities/merchant.entity';
 import { Order, OrderStatus } from '../entities/order.entity';
+
+interface OrderDistanceContext {
+  merchant?: Merchant | null;
+  rider?: User | null;
+}
 
 /**
  * 订单响应 DTO。
@@ -25,7 +33,22 @@ export class OrderResponseDto {
   deliveryAddress!: string;
 
   @ApiProperty({ nullable: true })
+  deliveryLatitude!: number | null;
+
+  @ApiProperty({ nullable: true })
+  deliveryLongitude!: number | null;
+
+  @ApiProperty({ nullable: true })
   city!: string | null;
+
+  @ApiProperty({ nullable: true, description: '商家到顾客的直线距离（公里）' })
+  merchantToCustomerDistanceKm!: number | null;
+
+  @ApiProperty({ nullable: true, description: '骑手到顾客的直线距离（公里）' })
+  riderToCustomerDistanceKm!: number | null;
+
+  @ApiProperty({ nullable: true, description: '骑手到商家的直线距离（公里）' })
+  riderToMerchantDistanceKm!: number | null;
 
   @ApiProperty()
   amount!: number;
@@ -42,7 +65,7 @@ export class OrderResponseDto {
   @ApiProperty({ nullable: true })
   deliveredAt!: Date | null;
 
-  static from(entity: Order): OrderResponseDto {
+  static from(entity: Order, context: OrderDistanceContext = {}): OrderResponseDto {
     const dto = new OrderResponseDto();
     dto.id = entity.id;
     dto.orderNo = entity.orderNo;
@@ -50,7 +73,33 @@ export class OrderResponseDto {
     dto.customerName = entity.customerName;
     dto.customerPhone = entity.customerPhone;
     dto.deliveryAddress = entity.deliveryAddress;
+    dto.deliveryLatitude = entity.deliveryLatitude;
+    dto.deliveryLongitude = entity.deliveryLongitude;
     dto.city = detectCity(entity.deliveryAddress);
+    dto.merchantToCustomerDistanceKm = roundDistance(
+      distanceInKm(
+        context.merchant?.latitude,
+        context.merchant?.longitude,
+        entity.deliveryLatitude,
+        entity.deliveryLongitude,
+      ),
+    );
+    dto.riderToCustomerDistanceKm = roundDistance(
+      distanceInKm(
+        context.rider?.latitude,
+        context.rider?.longitude,
+        entity.deliveryLatitude,
+        entity.deliveryLongitude,
+      ),
+    );
+    dto.riderToMerchantDistanceKm = roundDistance(
+      distanceInKm(
+        context.rider?.latitude,
+        context.rider?.longitude,
+        context.merchant?.latitude,
+        context.merchant?.longitude,
+      ),
+    );
     dto.amount = entity.amount;
     dto.status = entity.status;
     dto.createTime = entity.createTime;

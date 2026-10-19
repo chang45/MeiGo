@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { nullableFloatTransformer } from '../../../common/utils/geo';
 
 export type MerchantStatus = 'pending' | 'approved' | 'rejected';
 
@@ -24,6 +25,24 @@ export class Merchant {
 
   @Column({ type: 'varchar', length: 200 })
   address!: string;
+
+  @Column({
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  latitude!: number | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  longitude!: number | null;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   description!: string | null;

@@ -1,0 +1,1197 @@
+openapi: 3.0.0
+paths:
+  /api/admin/categories:
+    post:
+      operationId: CategoryController_create
+      summary: 创建分类
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CategoryResponseDto'
+      tags:
+        - 分类管理
+    get:
+      operationId: CategoryController_findAll
+      summary: 查询全部分类
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CategoryResponseDto'
+      tags:
+        - 分类管理
+  /api/admin/categories/{id}:
+    patch:
+      operationId: CategoryController_update
+      summary: 更新分类
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CategoryResponseDto'
+      tags:
+        - 分类管理
+    delete:
+      operationId: CategoryController_remove
+      summary: 删除分类
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        example: null
+      tags:
+        - 分类管理
+  /api/merchants/apply:
+    post:
+      operationId: MerchantController_apply
+      summary: 商家入驻申请
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyMerchantDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/MerchantResponseDto'
+      tags:
+        - 商家
+      security:
+        - bearer: []
+  /api/merchants/me:
+    get:
+      operationId: MerchantController_myStore
+      summary: 查询当前商家的店铺
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        allOf:
+                          - $ref: '#/components/schemas/MerchantResponseDto'
+      tags:
+        - 商家
+      security:
+        - bearer: []
+    patch:
+      operationId: MerchantController_updateMyStore
+      summary: 更新当前商家的店铺信息
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMerchantDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/MerchantResponseDto'
+      tags:
+        - 商家
+      security:
+        - bearer: []
+  /api/admin/merchants:
+    get:
+      operationId: AdminMerchantController_findAll
+      summary: 按状态查询商家列表
+      parameters:
+        - name: status
+          required: false
+          in: query
+          schema:
+            enum:
+              - pending
+              - approved
+              - rejected
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/MerchantResponseDto'
+      tags:
+        - 商家审核
+  /api/admin/merchants/{id}/review:
+    post:
+      operationId: AdminMerchantController_review
+      summary: 审核商家（通过/驳回）
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewMerchantDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/MerchantResponseDto'
+      tags:
+        - 商家审核
+  /api/auth/register:
+    post:
+      operationId: AuthController_register
+      summary: 注册账号（consumer / merchant / rider）
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponseDto'
+      tags:
+        - 认证
+  /api/auth/login:
+    post:
+      operationId: AuthController_login
+      summary: 登录
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponseDto'
+      tags:
+        - 认证
+  /api/auth/me:
+    get:
+      operationId: AuthController_me
+      summary: 获取当前登录用户
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserResponseDto'
+      tags:
+        - 认证
+      security:
+        - bearer: []
+  /api/admin/statistics/overview:
+    get:
+      operationId: StatisticsController_getOverview
+      summary: 平台统计概览
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StatisticsOverviewDto'
+      tags:
+        - 平台统计
+  /api/rider/orders/available:
+    get:
+      operationId: RiderOrderController_available
+      summary: 可接订单列表（待取货）
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 骑手订单
+      security:
+        - bearer: []
+  /api/rider/orders/mine:
+    get:
+      operationId: RiderOrderController_mine
+      summary: 我配送中的订单
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 骑手订单
+      security:
+        - bearer: []
+  /api/rider/orders/history:
+    get:
+      operationId: RiderOrderController_history
+      summary: 我的配送记录
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 骑手订单
+      security:
+        - bearer: []
+  /api/rider/orders/{id}/accept:
+    post:
+      operationId: RiderOrderController_accept
+      summary: 取货并开始配送（ready → delivering）
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 骑手订单
+      security:
+        - bearer: []
+  /api/rider/orders/{id}/deliver:
+    post:
+      operationId: RiderOrderController_deliver
+      summary: 确认送达（delivering → completed）
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 骑手订单
+      security:
+        - bearer: []
+  /api/merchants/orders:
+    get:
+      operationId: MerchantOrderController_findAll
+      summary: 本店订单列表
+      parameters:
+        - name: status
+          required: false
+          in: query
+          schema:
+            enum:
+              - pending
+              - accepted
+              - ready
+              - delivering
+              - completed
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 商家订单
+      security:
+        - bearer: []
+  /api/merchants/orders/{id}/accept:
+    post:
+      operationId: MerchantOrderController_accept
+      summary: 确认接单（pending → accepted）
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 商家订单
+      security:
+        - bearer: []
+  /api/merchants/orders/{id}/ready:
+    post:
+      operationId: MerchantOrderController_ready
+      summary: 出餐完成（accepted → ready）
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderResponseDto'
+      tags:
+        - 商家订单
+      security:
+        - bearer: []
+  /api/merchants/revenue/overview:
+    get:
+      operationId: MerchantRevenueController_overview
+      summary: 今日营收概览
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/RevenueOverviewDto'
+      tags:
+        - 商家营收
+      security:
+        - bearer: []
+  /api/merchants/products:
+    get:
+      operationId: ProductController_findAll
+      summary: 商品列表
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProductResponseDto'
+      tags:
+        - 商家商品
+      security:
+        - bearer: []
+    post:
+      operationId: ProductController_create
+      summary: 新增商品
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductDto'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductResponseDto'
+      tags:
+        - 商家商品
+      security:
+        - bearer: []
+  /api/merchants/products/{id}:
+    patch:
+      operationId: ProductController_update
+      summary: 更新商品
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductResponseDto'
+      tags:
+        - 商家商品
+      security:
+        - bearer: []
+    delete:
+      operationId: ProductController_remove
+      summary: 删除商品
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: number
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelopeDto'
+                  - type: object
+                    required:
+                      - data
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        example: null
+      tags:
+        - 商家商品
+      security:
+        - bearer: []
+info:
+  title: 仿美团网站 API
+  description: 《软件体系架构》大作业 - 仿美团网站
+  version: '1.0'
+  contact: {}
+tags: []
+servers: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    ApiEnvelopeDto:
+      type: object
+      properties:
+        code:
+          type: number
+          example: 0
+        message:
+          type: string
+          example: success
+        data:
+          type: object
+          description: 业务数据，具体类型见各接口
+      required:
+        - code
+        - message
+        - data
+    CategoryResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        icon:
+          type: object
+          nullable: true
+        sort:
+          type: number
+        enabled:
+          type: boolean
+        createTime:
+          format: date-time
+          type: string
+        updateTime:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - icon
+        - sort
+        - enabled
+        - createTime
+        - updateTime
+    CreateCategoryDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 分类名称
+        icon:
+          type: string
+          description: 图标（emoji）
+        sort:
+          type: number
+          description: 排序值，越小越靠前
+        enabled:
+          type: boolean
+          description: 是否启用，默认 true
+      required:
+        - name
+    UpdateCategoryDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 分类名称
+        icon:
+          type: string
+          description: 图标（emoji）
+        sort:
+          type: number
+          description: 排序值，越小越靠前
+        enabled:
+          type: boolean
+          description: 是否启用
+    MerchantResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        contactName:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: object
+          nullable: true
+        longitude:
+          type: object
+          nullable: true
+        city:
+          type: object
+          nullable: true
+        description:
+          type: object
+          nullable: true
+        status:
+          type: string
+        isOpen:
+          type: boolean
+        rejectReason:
+          type: object
+          nullable: true
+        reviewedAt:
+          type: object
+          nullable: true
+        createTime:
+          format: date-time
+          type: string
+        updateTime:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - contactName
+        - phone
+        - address
+        - latitude
+        - longitude
+        - city
+        - description
+        - status
+        - isOpen
+        - rejectReason
+        - reviewedAt
+        - createTime
+        - updateTime
+    ApplyMerchantDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 店铺名称
+        contactName:
+          type: string
+          description: 联系人
+        phone:
+          type: string
+          description: 联系电话
+        address:
+          type: string
+          description: 店铺地址
+        latitude:
+          type: number
+          description: 纬度（-90 ~ 90）
+          example: 31.2304
+        longitude:
+          type: number
+          description: 经度（-180 ~ 180）
+          example: 121.4737
+        description:
+          type: string
+          description: 店铺简介
+      required:
+        - name
+        - contactName
+        - phone
+        - address
+    UpdateMerchantDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 店铺名称
+        contactName:
+          type: string
+          description: 联系人
+        phone:
+          type: string
+          description: 联系电话
+        address:
+          type: string
+          description: 店铺地址
+        latitude:
+          type: number
+          description: 纬度（-90 ~ 90）
+          example: 31.2304
+        longitude:
+          type: number
+          description: 经度（-180 ~ 180）
+          example: 121.4737
+        description:
+          type: string
+          description: 店铺简介
+        isOpen:
+          type: boolean
+          description: 是否营业中
+    ReviewMerchantDto:
+      type: object
+      properties:
+        approve:
+          type: boolean
+          description: 是否通过
+        reason:
+          type: string
+          description: 驳回原因（驳回时填写）
+      required:
+        - approve
+    UserResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+          example: 1
+        username:
+          type: string
+          example: consumer
+        nickname:
+          type: string
+          example: 美食探索家
+        role:
+          type: string
+          enum:
+            - consumer
+            - merchant
+            - rider
+            - admin
+          example: consumer
+      required:
+        - id
+        - username
+        - nickname
+        - role
+    AuthResponseDto:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserResponseDto'
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiJ9...
+      required:
+        - user
+        - token
+    RegisterDto:
+      type: object
+      properties:
+        username:
+          type: string
+          example: newuser
+          description: 3-20 位，仅限字母、数字、下划线或中文
+        password:
+          type: string
+          example: '123456'
+          description: 至少 6 位
+        nickname:
+          type: string
+          example: 美食达人
+          description: 选填，默认使用用户名
+        role:
+          type: string
+          enum:
+            - consumer
+            - merchant
+            - rider
+          example: consumer
+      required:
+        - username
+        - password
+        - role
+    LoginDto:
+      type: object
+      properties:
+        username:
+          type: string
+          example: consumer
+        password:
+          type: string
+          example: '123456'
+      required:
+        - username
+        - password
+    StatisticsOverviewDto:
+      type: object
+      properties:
+        totalMerchants:
+          type: number
+          description: 商家总数
+        pendingMerchants:
+          type: number
+          description: 待审核商家数
+        approvedMerchants:
+          type: number
+          description: 已通过商家数
+        rejectedMerchants:
+          type: number
+          description: 已驳回商家数
+        totalCategories:
+          type: number
+          description: 分类总数
+        enabledCategories:
+          type: number
+          description: 启用中的分类数
+      required:
+        - totalMerchants
+        - pendingMerchants
+        - approvedMerchants
+        - rejectedMerchants
+        - totalCategories
+        - enabledCategories
+    OrderResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+        orderNo:
+          type: string
+        merchantName:
+          type: string
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        deliveryAddress:
+          type: string
+        deliveryLatitude:
+          type: object
+          nullable: true
+        deliveryLongitude:
+          type: object
+          nullable: true
+        city:
+          type: object
+          nullable: true
+        merchantToCustomerDistanceKm:
+          type: object
+          nullable: true
+          description: 商家到顾客的直线距离（公里）
+        riderToCustomerDistanceKm:
+          type: object
+          nullable: true
+          description: 骑手到顾客的直线距离（公里）
+        riderToMerchantDistanceKm:
+          type: object
+          nullable: true
+          description: 骑手到商家的直线距离（公里）
+        amount:
+          type: number
+        status:
+          type: string
+        createTime:
+          format: date-time
+          type: string
+        acceptedAt:
+          type: object
+          nullable: true
+        deliveredAt:
+          type: object
+          nullable: true
+      required:
+        - id
+        - orderNo
+        - merchantName
+        - customerName
+        - customerPhone
+        - deliveryAddress
+        - deliveryLatitude
+        - deliveryLongitude
+        - city
+        - merchantToCustomerDistanceKm
+        - riderToCustomerDistanceKm
+        - riderToMerchantDistanceKm
+        - amount
+        - status
+        - createTime
+        - acceptedAt
+        - deliveredAt
+    RevenueOverviewDto:
+      type: object
+      properties:
+        todayRevenue:
+          type: number
+          example: 128.5
+        todayOrders:
+          type: number
+          example: 6
+        todayCompleted:
+          type: number
+          example: 3
+      required:
+        - todayRevenue
+        - todayOrders
+        - todayCompleted
+    ProductResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+        merchantId:
+          type: number
+        name:
+          type: string
+        price:
+          type: number
+        description:
+          type: object
+          nullable: true
+        category:
+          type: object
+          nullable: true
+        stock:
+          type: number
+        enabled:
+          type: boolean
+        createTime:
+          format: date-time
+          type: string
+        updateTime:
+          format: date-time
+          type: string
+      required:
+        - id
+        - merchantId
+        - name
+        - price
+        - description
+        - category
+        - stock
+        - enabled
+        - createTime
+        - updateTime
+    CreateProductDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: 招牌黄焖鸡
+        price:
+          type: number
+          example: 18.8
+        category:
+          type: string
+          example: 主食
+        description:
+          type: string
+          example: 招牌菜，微辣
+        stock:
+          type: number
+          example: 100
+        enabled:
+          type: boolean
+          example: true
+      required:
+        - name
+        - price
+    UpdateProductDto:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        description:
+          type: string
+        stock:
+          type: number
+        enabled:
+          type: boolean

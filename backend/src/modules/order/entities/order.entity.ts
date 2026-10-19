@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { nullableFloatTransformer } from '../../../common/utils/geo';
 
 export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
 
@@ -28,6 +29,26 @@ export class Order {
 
   @Column({ name: 'delivery_address', type: 'varchar', length: 200 })
   deliveryAddress!: string;
+
+  @Column({
+    name: 'delivery_latitude',
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  deliveryLatitude!: number | null;
+
+  @Column({
+    name: 'delivery_longitude',
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  deliveryLongitude!: number | null;
 
   @Column({
     type: 'numeric',

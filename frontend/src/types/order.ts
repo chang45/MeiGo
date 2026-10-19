@@ -7,7 +7,12 @@ export interface Order {
   customerName: string;
   customerPhone: string;
   deliveryAddress: string;
+  deliveryLatitude: number | null;
+  deliveryLongitude: number | null;
   city: string | null;
+  merchantToCustomerDistanceKm: number | null;
+  riderToCustomerDistanceKm: number | null;
+  riderToMerchantDistanceKm: number | null;
   status: OrderStatus;
   createTime: string;
   acceptedAt: string | null;

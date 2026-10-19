@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CategoryService } from './category.service';
+import { CategoryResponseDto } from './dto/category-response.dto';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
@@ -14,24 +16,28 @@ export class CategoryController {
 
   @Post()
   @ApiOperation({ summary: '创建分类' })
+  @ApiEnvelopeCreated(CategoryResponseDto)
   create(@Body() dto: CreateCategoryDto) {
     return this.categoryService.create(dto);
   }
 
   @Get()
   @ApiOperation({ summary: '查询全部分类' })
+  @ApiEnvelopeOk(CategoryResponseDto, { isArray: true })
   findAll() {
     return this.categoryService.findAll();
   }
 
   @Patch(':id')
   @ApiOperation({ summary: '更新分类' })
+  @ApiEnvelopeOk(CategoryResponseDto)
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateCategoryDto) {
     return this.categoryService.update(id, dto);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: '删除分类' })
+  @ApiEnvelopeOk(null, { description: '删除成功' })
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.categoryService.remove(id);
   }

@@ -22,6 +22,12 @@ export class MerchantResponseDto {
   address!: string;
 
   @ApiProperty({ nullable: true })
+  latitude!: number | null;
+
+  @ApiProperty({ nullable: true })
+  longitude!: number | null;
+
+  @ApiProperty({ nullable: true })
   city!: string | null;
 
   @ApiProperty({ nullable: true })
@@ -52,6 +58,8 @@ export class MerchantResponseDto {
     dto.contactName = entity.contactName;
     dto.phone = entity.phone;
     dto.address = entity.address;
+    dto.latitude = entity.latitude;
+    dto.longitude = entity.longitude;
     dto.city = detectCity(entity.address);
     dto.description = entity.description;
     dto.status = entity.status;

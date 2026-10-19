@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { AuthResponseDto } from './dto/auth-response.dto';
@@ -18,12 +19,14 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: '注册账号（consumer / merchant / rider）' })
+  @ApiEnvelopeCreated(AuthResponseDto)
   register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
     return this.authService.register(dto);
   }
 
   @Post('login')
   @ApiOperation({ summary: '登录' })
+  @ApiEnvelopeCreated(AuthResponseDto)
   login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
     return this.authService.login(dto);
   }
@@ -32,6 +35,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: '获取当前登录用户' })
+  @ApiEnvelopeOk(UserResponseDto)
   me(@CurrentUser() payload: JwtPayload): Promise<UserResponseDto> {
     return this.authService.me(payload.sub);
   }

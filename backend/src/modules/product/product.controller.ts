@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
@@ -31,12 +32,14 @@ export class ProductController {
 
   @Get()
   @ApiOperation({ summary: '商品列表' })
+  @ApiEnvelopeOk(ProductResponseDto, { isArray: true })
   async findAll(@CurrentUser() user: JwtPayload): Promise<ProductResponseDto[]> {
     return this.productService.findAll(await this.storeId(user.sub));
   }
 
   @Post()
   @ApiOperation({ summary: '新增商品' })
+  @ApiEnvelopeCreated(ProductResponseDto)
   async create(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateProductDto,
@@ -46,6 +49,7 @@ export class ProductController {
 
   @Patch(':id')
   @ApiOperation({ summary: '更新商品' })
+  @ApiEnvelopeOk(ProductResponseDto)
   async update(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseIntPipe) id: number,
@@ -56,6 +60,7 @@ export class ProductController {
 
   @Delete(':id')
   @ApiOperation({ summary: '删除商品' })
+  @ApiEnvelopeOk(null, { description: '删除成功' })
   async remove(@CurrentUser() user: JwtPayload, @Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.productService.remove(await this.storeId(user.sub), id);
   }

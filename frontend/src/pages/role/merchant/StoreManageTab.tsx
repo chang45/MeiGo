@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Descriptions, Form, Input, Modal, Space, Switch, Typography, message } from 'antd';
+import { Button, Descriptions, Form, Input, InputNumber, Modal, Space, Switch, Typography, message } from 'antd';
 import { errorMessage, updateStore } from '../../../api/merchant';
 import type { Merchant } from '../../../types/admin';
 
@@ -10,6 +10,8 @@ interface StoreFormValues {
   contactName: string;
   phone: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description?: string;
 }
 
@@ -29,6 +31,8 @@ export default function StoreManageTab({ store, onUpdated }: StoreManageTabProps
       contactName: store.contactName,
       phone: store.phone,
       address: store.address,
+      latitude: store.latitude,
+      longitude: store.longitude,
       description: store.description ?? undefined,
     });
     setOpen(true);
@@ -73,6 +77,11 @@ export default function StoreManageTab({ store, onUpdated }: StoreManageTabProps
         <Descriptions.Item label="联系人">{store.contactName}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{store.phone}</Descriptions.Item>
         <Descriptions.Item label="所在城市">{store.city ?? '未知'}</Descriptions.Item>
+        <Descriptions.Item label="店铺坐标">
+          {store.latitude != null && store.longitude != null
+            ? `${store.latitude}, ${store.longitude}`
+            : '未填写'}
+        </Descriptions.Item>
         <Descriptions.Item label="店铺地址" span={2}>
           {store.address}
         </Descriptions.Item>
@@ -103,6 +112,12 @@ export default function StoreManageTab({ store, onUpdated }: StoreManageTabProps
           </Form.Item>
           <Form.Item name="address" label="店铺地址" rules={[{ required: true, message: '请输入店铺地址' }]}>
             <Input />
+          </Form.Item>
+          <Form.Item name="latitude" label="店铺纬度" extra="用于计算距离，选填">
+            <InputNumber style={{ width: '100%' }} placeholder="如 31.2304" min={-90} max={90} step={0.0001} />
+          </Form.Item>
+          <Form.Item name="longitude" label="店铺经度" extra="用于计算距离，选填">
+            <InputNumber style={{ width: '100%' }} placeholder="如 121.4737" min={-180} max={180} step={0.0001} />
           </Form.Item>
           <Form.Item name="description" label="店铺简介">
             <Input.TextArea rows={3} />

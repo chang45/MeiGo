@@ -1,5 +1,6 @@
 import { Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard, JwtPayload } from '../auth/guards/jwt-auth.guard';
@@ -29,6 +30,8 @@ export class MerchantOrderController {
 
   @Get()
   @ApiOperation({ summary: '本店订单列表' })
+  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'accepted', 'ready', 'delivering', 'completed'] })
+  @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
   async findAll(
     @CurrentUser() user: JwtPayload,
     @Query('status') status?: string,
@@ -38,6 +41,7 @@ export class MerchantOrderController {
 
   @Post(':id/accept')
   @ApiOperation({ summary: '确认接单（pending → accepted）' })
+  @ApiEnvelopeCreated(OrderResponseDto)
   async accept(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseIntPipe) id: number,
@@ -47,6 +51,7 @@ export class MerchantOrderController {
 
   @Post(':id/ready')
   @ApiOperation({ summary: '出餐完成（accepted → ready）' })
+  @ApiEnvelopeCreated(OrderResponseDto)
   async ready(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseIntPipe) id: number,

@@ -1,5 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
+import { StatisticsOverviewDto } from './dto/statistics-overview.dto';
 import { StatisticsService } from './statistics.service';
 
 /**
@@ -12,6 +14,7 @@ export class StatisticsController {
 
   @Get('overview')
   @ApiOperation({ summary: '平台统计概览' })
+  @ApiEnvelopeOk(StatisticsOverviewDto)
   getOverview() {
     return this.statisticsService.getOverview();
   }

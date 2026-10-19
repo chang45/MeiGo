@@ -114,6 +114,8 @@ npm run dev
 
 ## 接口概览
 
+完整的请求参数、响应示例和数据模型见 [接口文档](docs/api/README.md)，也可直接查看 [OpenAPI 文件](docs/api/openapi.yaml) 或运行时 Swagger 页面。
+
 ### 认证（无需登录）
 
 - POST /api/auth/register：注册，role 可选 consumer / merchant / rider

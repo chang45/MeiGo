@@ -7,10 +7,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, IsNull, Repository } from 'typeorm';
+import { FindOptionsWhere, In, IsNull, Repository } from 'typeorm';
+import { User } from '../auth/entities/user.entity';
+import { Merchant } from '../merchant/entities/merchant.entity';
 import { OrderResponseDto } from './dto/order-response.dto';
 import { RevenueOverviewDto } from './dto/revenue-overview.dto';
 import { Order, OrderStatus } from './entities/order.entity';
+
+const MAX_RIDER_ORDER_DISTANCE_KM = 50;
 
 /**
  * 订单应用服务：商家的接单/出餐与骑手的取货/送达。
@@ -22,17 +26,70 @@ export class OrderService {
   constructor(
     @InjectRepository(Order)
     private readonly orderRepository: Repository<Order>,
+    @InjectRepository(Merchant)
+    private readonly merchantRepository: Repository<Merchant>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
   ) {}
+
+  /** 批量补齐商家和骑手位置，再计算订单距离。 */
+  private async toResponses(
+    orders: Order[],
+    riderOverrideId?: number,
+  ): Promise<OrderResponseDto[]> {
+    if (orders.length === 0) {
+      return [];
+    }
+
+    const merchantIds = [
+      ...new Set(orders.map((order) => order.merchantId).filter((id): id is number => id != null)),
+    ];
+    const riderIds = [
+      ...new Set(
+        orders
+          .map((order) => riderOverrideId ?? order.riderId)
+          .filter((id): id is number => id != null),
+      ),
+    ];
+
+    const [merchants, riders] = await Promise.all([
+      merchantIds.length
+        ? this.merchantRepository.find({ where: { id: In(merchantIds) } })
+        : Promise.resolve([] as Merchant[]),
+      riderIds.length
+        ? this.userRepository.find({ where: { id: In(riderIds) } })
+        : Promise.resolve([] as User[]),
+    ]);
+    const merchantsById = new Map(merchants.map((merchant) => [merchant.id, merchant]));
+    const ridersById = new Map(riders.map((rider) => [rider.id, rider]));
+
+    return orders.map((order) =>
+      OrderResponseDto.from(order, {
+        merchant: order.merchantId == null ? null : merchantsById.get(order.merchantId),
+        rider: ridersById.get(riderOverrideId ?? order.riderId ?? -1),
+      }),
+    );
+  }
+
+  private async toResponse(order: Order): Promise<OrderResponseDto> {
+    const [dto] = await this.toResponses([order]);
+    return dto;
+  }
 
   // ---------- 骑手 ----------
 
   /** 待取货订单：商家已出餐（ready）且尚未被任何骑手领取。 */
-  async findAvailable(): Promise<OrderResponseDto[]> {
+  async findAvailable(riderId: number): Promise<OrderResponseDto[]> {
     const orders = await this.orderRepository.find({
       where: { status: 'ready', riderId: IsNull() },
       order: { createTime: 'DESC' },
     });
-    return orders.map(OrderResponseDto.from);
+    const nearbyOrders = await this.toResponses(orders, riderId);
+    return nearbyOrders.filter(
+      (order) =>
+        order.riderToCustomerDistanceKm == null ||
+        order.riderToCustomerDistanceKm <= MAX_RIDER_ORDER_DISTANCE_KM,
+    );
   }
 
   /** 我配送中的订单：delivering。 */
@@ -41,7 +98,7 @@ export class OrderService {
       where: { riderId, status: 'delivering' },
       order: { acceptedAt: 'DESC' },
     });
-    return orders.map(OrderResponseDto.from);
+    return this.toResponses(orders);
   }
 
   /** 我的配送记录：completed。 */
@@ -50,7 +107,7 @@ export class OrderService {
       where: { riderId, status: 'completed' },
       order: { deliveredAt: 'DESC' },
     });
-    return orders.map(OrderResponseDto.from);
+    return this.toResponses(orders);
   }
 
   /** 骑手取货：ready → delivering，条件更新保证同一订单只被一名骑手领取。 */
@@ -69,7 +126,7 @@ export class OrderService {
 
     const order = await this.orderRepository.findOneByOrFail({ id });
     this.logger.log(`骑手 ${riderId} 取货配送 ${order.orderNo}`);
-    return OrderResponseDto.from(order);
+    return this.toResponse(order);
   }
 
   /** 骑手送达：delivering → completed。 */
@@ -90,7 +147,7 @@ export class OrderService {
     }
 
     const order = await this.orderRepository.findOneByOrFail({ id });
-    return OrderResponseDto.from(order);
+    return this.toResponse(order);
   }
 
   // ---------- 商家 ----------
@@ -105,7 +162,7 @@ export class OrderService {
       where,
       order: { createTime: 'DESC' },
     });
-    return orders.map(OrderResponseDto.from);
+    return this.toResponses(orders);
   }
 
   /** 商家接单：pending → accepted。 */
@@ -126,7 +183,7 @@ export class OrderService {
     }
 
     const order = await this.orderRepository.findOneByOrFail({ id });
-    return OrderResponseDto.from(order);
+    return this.toResponse(order);
   }
 
   /** 商家出餐：accepted → ready。 */
@@ -147,7 +204,7 @@ export class OrderService {
     }
 
     const order = await this.orderRepository.findOneByOrFail({ id });
-    return OrderResponseDto.from(order);
+    return this.toResponse(order);
   }
 
   /** 商家今日营收：今日完成订单金额、今日订单数、今日完成数。 */
