@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { User } from './entities/user.entity';
 
@@ -60,6 +61,23 @@ export class AuthService {
       throw new UnauthorizedException('用户不存在或登录已失效');
     }
     return UserResponseDto.from(user);
+  }
+
+  /** 更新消费者昵称、联系电话和收货位置。 */
+  async updateProfile(userId: number, dto: UpdateProfileDto): Promise<UserResponseDto> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('用户不存在或登录已失效');
+    }
+    if (dto.nickname !== undefined) {
+      user.nickname = dto.nickname.trim() || user.username;
+    }
+    if (dto.phone !== undefined) user.phone = dto.phone;
+    if (dto.address !== undefined) user.address = dto.address.trim() || null;
+    if (dto.latitude !== undefined) user.latitude = dto.latitude;
+    if (dto.longitude !== undefined) user.longitude = dto.longitude;
+    const saved = await this.userRepository.save(user);
+    return UserResponseDto.from(saved);
   }
 
   private buildAuthResponse(user: User): AuthResponseDto {

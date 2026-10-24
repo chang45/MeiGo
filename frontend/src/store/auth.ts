@@ -6,6 +6,7 @@ import type { LoginInput, RegisterInput, User } from '../types/auth';
 interface AuthState {
   user: User | null;
   token: string | null;
+  setUser: (user: User | null) => void;
   login: (input: LoginInput) => Promise<User>;
   register: (input: RegisterInput) => Promise<User>;
   logout: () => void;
@@ -16,6 +17,9 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       token: null,
+      setUser(user) {
+        set({ user });
+      },
       async login(input) {
         const result = await authApi.login(input);
         set({ user: result.user, token: result.token });

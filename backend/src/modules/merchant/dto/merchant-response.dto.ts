@@ -33,6 +33,21 @@ export class MerchantResponseDto {
   @ApiProperty({ nullable: true })
   description!: string | null;
 
+  @ApiProperty({ nullable: true })
+  category!: string | null;
+
+  @ApiProperty({ example: 4.8 })
+  score!: number;
+
+  @ApiProperty({ type: [String], example: ['快餐', '小吃'] })
+  tags!: string[];
+
+  @ApiProperty({ nullable: true, example: '🍜' })
+  emoji!: string | null;
+
+  @ApiProperty({ example: 30 })
+  deliveryMinutes!: number;
+
   @ApiProperty()
   status!: MerchantStatus;
 
@@ -62,6 +77,11 @@ export class MerchantResponseDto {
     dto.longitude = entity.longitude;
     dto.city = detectCity(entity.address);
     dto.description = entity.description;
+    dto.category = entity.category;
+    dto.score = entity.score;
+    dto.tags = entity.tags ? entity.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [];
+    dto.emoji = entity.emoji;
+    dto.deliveryMinutes = entity.deliveryMinutes;
     dto.status = entity.status;
     dto.isOpen = entity.isOpen;
     dto.rejectReason = entity.rejectReason;

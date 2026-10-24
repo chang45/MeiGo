@@ -13,5 +13,6 @@ import { ProductService } from './product.service';
   imports: [TypeOrmModule.forFeature([Product]), AuthModule, MerchantModule],
   controllers: [ProductController],
   providers: [ProductService],
+  exports: [ProductService],
 })
 export class ProductModule {}

@@ -113,6 +113,15 @@ export class MerchantService {
     return entities.map(MerchantResponseDto.from);
   }
 
+  /** 查询对外可下单的门店详情。 */
+  async findApprovedById(id: number): Promise<MerchantResponseDto> {
+    const entity = await this.merchantRepository.findOne(id);
+    if (!entity || entity.status !== 'approved') {
+      throw new NotFoundException('门店不存在或暂未营业');
+    }
+    return MerchantResponseDto.from(entity);
+  }
+
   /** 审核商家：通过或驳回。 */
   async review(id: number, dto: ReviewMerchantDto): Promise<MerchantResponseDto> {
     return this.dataSource.transaction(async (manager) => {

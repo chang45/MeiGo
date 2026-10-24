@@ -23,6 +23,12 @@ export class User {
   @Column({ type: 'varchar', length: 20, default: 'consumer' })
   role!: UserRole;
 
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  phone!: string | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  address!: string | null;
+
   @Column({
     type: 'numeric',
     precision: 9,

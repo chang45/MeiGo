@@ -21,6 +21,9 @@ export class Order {
   @Column({ name: 'merchant_name', type: 'varchar', length: 100 })
   merchantName!: string;
 
+  @Column({ name: 'customer_user_id', type: 'int', nullable: true })
+  customerUserId!: number | null;
+
   @Column({ name: 'customer_name', type: 'varchar', length: 50 })
   customerName!: string;
 

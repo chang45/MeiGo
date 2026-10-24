@@ -9,6 +9,7 @@ import { StatisticsModule } from './modules/statistics/statistics.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { OrderModule } from './modules/order/order.module';
 import { ProductModule } from './modules/product/product.module';
+import { StoreModule } from './modules/store/store.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { ProductModule } from './modules/product/product.module';
     AuthModule,
     OrderModule,
     ProductModule,
+    StoreModule,
   ],
 })
 export class AppModule {}

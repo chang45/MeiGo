@@ -1,0 +1,86 @@
+﻿*** Begin Patch
+*** Update File: E:/仿美团网站/frontend/src/layouts/ConsoleLayout.tsx
+@@
+       </Sider>
+       <Layout>
+         <Header className="console-header">
++          <div className="console-mobile-brand">
++            Meigo<span className="logo-dot">.</span>
++          </div>
++          <Menu
++            className="console-mobile-menu"
++            mode="horizontal"
++            selectedKeys={[location.pathname]}
++            items={menuItems}
++            onClick={handleMenuClick}
++          />
+-          <Space>
++          <Space className="console-actions">
+             <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
+               返回前台
+             </Button>
+*** Update File: E:/仿美团网站/frontend/src/index.css
+@@
+ .console-header {
+   display: flex;
+   align-items: center;
+   justify-content: flex-end;
+@@
+   border-bottom: 1px solid var(--border);
+ }
++
++.console-mobile-brand,
++.console-mobile-menu {
++  display: none;
++}
+@@
+ @media (max-width: 768px) {
+@@
+   .console-content {
+     padding: 20px 16px;
+   }
++
++  .console-sider {
++    display: none;
++  }
++
++  .console-header {
++    height: auto;
++    min-height: 56px;
++    padding: 8px 12px 0;
++    flex-wrap: wrap;
++    justify-content: space-between;
++  }
++
++  .console-mobile-brand {
++    display: flex;
++    align-items: baseline;
++    color: var(--text-main);
++    font-size: 18px;
++    font-weight: 800;
++  }
++
++  .console-mobile-menu {
++    display: flex;
++    order: 3;
++    width: calc(100% + 24px);
++    margin: 0 -12px;
++    border-bottom: 0;
++    overflow-x: auto;
++  }
++
++  .console-mobile-menu.ant-menu {
++    min-width: 0;
++    line-height: 42px;
++  }
++
++  .console-actions {
++    gap: 0;
++  }
++
++  .console-actions .ant-btn {
++    padding-inline: 6px;
++    font-size: 13px;
++  }
+ }
+*** End Patch

@@ -6,6 +6,12 @@ import { ProductResponseDto } from './dto/product-response.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './entities/product.entity';
 
+interface SellingProductSummary {
+  minPrice: number | null;
+  productCount: number;
+  recommendedItems: { id: number; name: string; price: number }[];
+}
+
 /**
  * 商品应用服务：按店铺隔离的增删改查。
  */
@@ -24,6 +30,47 @@ export class ProductService {
       order: { createTime: 'DESC' },
     });
     return products.map(ProductResponseDto.from);
+  }
+
+  /** 查询门店在售商品，供消费者端展示。 */
+  async findSellingProducts(merchantId: number): Promise<ProductResponseDto[]> {
+    const products = await this.productRepository.find({
+      where: { merchantId, enabled: true },
+      order: { category: 'ASC', price: 'ASC' },
+    });
+    return products.map(ProductResponseDto.from);
+  }
+
+  /** 聚合各门店的在售商品数量和最低价。 */
+  async summarizeSellingProducts(
+    merchantIds: number[],
+  ): Promise<Record<number, SellingProductSummary>> {
+    if (merchantIds.length === 0) {
+      return {};
+    }
+    const products = (await this.productRepository.query(
+      `SELECT "id", "merchant_id", "name", "price"::float AS "price"
+       FROM "product"
+       WHERE "merchant_id" = ANY($1::int[]) AND "enabled" = true
+       ORDER BY "merchant_id", "category" ASC NULLS LAST, "price" ASC, "id" ASC`,
+      [merchantIds],
+    )) as { id: number; merchant_id: number; name: string; price: number }[];
+
+    const grouped = new Map<number, SellingProductSummary>();
+    for (const product of products) {
+      const summary = grouped.get(product.merchant_id) ?? {
+        minPrice: null,
+        productCount: 0,
+        recommendedItems: [],
+      };
+      summary.productCount += 1;
+      summary.minPrice = summary.minPrice == null ? product.price : Math.min(summary.minPrice, product.price);
+      if (summary.recommendedItems.length < 3) {
+        summary.recommendedItems.push({ id: product.id, name: product.name, price: product.price });
+      }
+      grouped.set(product.merchant_id, summary);
+    }
+    return Object.fromEntries(grouped);
   }
 
   async create(merchantId: number, dto: CreateProductDto): Promise<ProductResponseDto> {

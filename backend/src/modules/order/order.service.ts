@@ -7,11 +7,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, In, IsNull, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, In, IsNull, Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { Merchant } from '../merchant/entities/merchant.entity';
+import { Product } from '../product/entities/product.entity';
+import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderResponseDto } from './dto/order-response.dto';
 import { RevenueOverviewDto } from './dto/revenue-overview.dto';
+import { OrderItem } from './entities/order-item.entity';
 import { Order, OrderStatus } from './entities/order.entity';
 
 const MAX_RIDER_ORDER_DISTANCE_KM = 50;
@@ -30,12 +33,16 @@ export class OrderService {
     private readonly merchantRepository: Repository<Merchant>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(OrderItem)
+    private readonly orderItemRepository: Repository<OrderItem>,
+    private readonly dataSource: DataSource,
   ) {}
 
   /** 批量补齐商家和骑手位置，再计算订单距离。 */
   private async toResponses(
     orders: Order[],
     riderOverrideId?: number,
+    withItems = false,
   ): Promise<OrderResponseDto[]> {
     if (orders.length === 0) {
       return [];
@@ -63,10 +70,24 @@ export class OrderService {
     const merchantsById = new Map(merchants.map((merchant) => [merchant.id, merchant]));
     const ridersById = new Map(riders.map((rider) => [rider.id, rider]));
 
+    const itemsByOrderId = new Map<number, OrderItem[]>();
+    if (withItems) {
+      const items = await this.orderItemRepository.find({
+        where: { orderId: In(orders.map((order) => order.id)) },
+        order: { id: 'ASC' },
+      });
+      for (const item of items) {
+        const list = itemsByOrderId.get(item.orderId) ?? [];
+        list.push(item);
+        itemsByOrderId.set(item.orderId, list);
+      }
+    }
+
     return orders.map((order) =>
       OrderResponseDto.from(order, {
         merchant: order.merchantId == null ? null : merchantsById.get(order.merchantId),
         rider: ridersById.get(riderOverrideId ?? order.riderId ?? -1),
+        items: itemsByOrderId.get(order.id),
       }),
     );
   }
@@ -74,6 +95,113 @@ export class OrderService {
   private async toResponse(order: Order): Promise<OrderResponseDto> {
     const [dto] = await this.toResponses([order]);
     return dto;
+  }
+
+  // ---------- 消费者 ----------
+
+  /** 消费者下单：校验收货位置、商品归属和库存，并写入订单明细。 */
+  async createConsumerOrder(userId: number, dto: CreateOrderDto): Promise<OrderResponseDto> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('用户不存在');
+    }
+
+    const address = dto.address?.trim() || user.address;
+    const latitude = dto.latitude ?? user.latitude;
+    const longitude = dto.longitude ?? user.longitude;
+    const phone = dto.phone?.trim() || user.phone;
+
+    if (!address || latitude == null || longitude == null) {
+      throw new BadRequestException('请先设置收货地址和当前位置后再下单');
+    }
+    if (!phone) {
+      throw new BadRequestException('请先填写联系电话后再下单');
+    }
+
+    const orderId = await this.dataSource.transaction(async (manager) => {
+      const merchant = await manager.getRepository(Merchant).findOneBy({
+        id: dto.merchantId,
+        status: 'approved',
+        isOpen: true,
+      });
+      if (!merchant) {
+        throw new BadRequestException('门店不存在或暂未营业');
+      }
+
+      const productIds = [...new Set(dto.items.map((item) => item.productId))];
+      const products = await manager.getRepository(Product).find({
+        where: { id: In(productIds), merchantId: merchant.id, enabled: true },
+      });
+      const productsById = new Map(products.map((product) => [product.id, product]));
+
+      let amount = 0;
+      const orderItems: OrderItem[] = [];
+      for (const item of dto.items) {
+        const product = productsById.get(item.productId);
+        if (!product) {
+          throw new BadRequestException('订单中包含已下架商品，请重新选择');
+        }
+        if (product.stock < item.quantity) {
+          throw new BadRequestException(`${product.name} 库存不足，请减少数量`);
+        }
+        product.stock -= item.quantity;
+        amount += product.price * item.quantity;
+        orderItems.push(
+          manager.getRepository(OrderItem).create({
+            orderId: 0,
+            productId: product.id,
+            productName: product.name,
+            price: product.price,
+            quantity: item.quantity,
+          }),
+        );
+      }
+      await manager.getRepository(Product).save(products);
+
+      const order = manager.getRepository(Order).create({
+        orderNo: `MT${Date.now()}${Math.floor(Math.random() * 900 + 100)}`,
+        merchantId: merchant.id,
+        merchantName: merchant.name,
+        customerUserId: user.id,
+        customerName: user.nickname ?? user.username,
+        customerPhone: phone,
+        deliveryAddress: address,
+        deliveryLatitude: latitude,
+        deliveryLongitude: longitude,
+        amount: Math.round(amount * 100) / 100,
+        status: 'pending',
+      });
+      const savedOrder = await manager.getRepository(Order).save(order);
+      for (const item of orderItems) {
+        item.orderId = savedOrder.id;
+      }
+      await manager.getRepository(OrderItem).save(orderItems);
+      return savedOrder.id;
+    });
+
+    const order = await this.orderRepository.findOneByOrFail({ id: orderId });
+    this.logger.log(`消费者 ${userId} 提交订单 ${order.orderNo}`);
+    const [result] = await this.toResponses([order], undefined, true);
+    return result;
+  }
+
+  /** 查询当前消费者的全部订单。 */
+  async findConsumerOrders(userId: number): Promise<OrderResponseDto[]> {
+    const orders = await this.orderRepository.find({
+      where: { customerUserId: userId },
+      order: { createTime: 'DESC' },
+    });
+    return this.toResponses(orders, undefined, true);
+  }
+
+  /** 查询当前消费者的单笔订单。 */
+  async findConsumerOrder(userId: number, id: number): Promise<OrderResponseDto> {
+    const order = await this.orderRepository.findOneBy({ id, customerUserId: userId });
+    if (!order) {
+      throw new NotFoundException('订单不存在');
+    }
+    const [result] = await this.toResponses([order], undefined, true);
+    return result;
   }
 
   // ---------- 骑手 ----------

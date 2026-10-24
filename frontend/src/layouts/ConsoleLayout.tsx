@@ -7,6 +7,7 @@ import {
   CarOutlined,
   CheckCircleOutlined,
   DollarOutlined,
+  EnvironmentOutlined,
   InboxOutlined,
   LogoutOutlined,
   ShopOutlined,
@@ -23,9 +24,9 @@ const { Title, Text } = Typography;
 
 const workspaceMenus: Record<Role, MenuProps['items']> = {
   consumer: [
-    { key: '/consumer', label: '个人中心' },
-    { key: 'consumer-orders', label: '我的订单', disabled: true },
-    { key: 'consumer-reviews', label: '我的评价', disabled: true },
+    { key: '/consumer', label: '个人中心', icon: <UserOutlined /> },
+    { key: '/consumer/orders', label: '我的订单', icon: <ShoppingCartOutlined /> },
+    { key: '/consumer/address', label: '收货地址', icon: <EnvironmentOutlined /> },
   ],
   merchant: [],
   rider: [
@@ -118,7 +119,17 @@ export default function ConsoleLayout() {
       </Sider>
       <Layout>
         <Header className="console-header">
-          <Space>
+          <div className="console-mobile-brand">
+            Meigo<span className="logo-dot">.</span>
+          </div>
+          <Menu
+            className="console-mobile-menu"
+            mode="horizontal"
+            selectedKeys={[location.pathname]}
+            items={menuItems}
+            onClick={handleMenuClick}
+          />
+          <Space className="console-actions">
             <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/')}>
               返回前台
             </Button>

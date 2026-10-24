@@ -10,5 +10,5 @@ export type UnifiedCardProps = CardProps;
  */
 export default function UnifiedCard({ hoverable = true, className, ...props }: UnifiedCardProps) {
   const cls = ['unified-card', className].filter(Boolean).join(' ');
-  return <Card bordered={false} hoverable={hoverable} className={cls} {...props} />;
+  return <Card variant="borderless" hoverable={hoverable} className={cls} {...props} />;
 }

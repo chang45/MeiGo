@@ -1,147 +1,279 @@
-import { Button, Col, Rate, Row, Tag, Typography } from 'antd';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
+  Button,
+  Col,
+  Empty,
+  Rate,
+  Row,
+  Skeleton,
+  Space,
+  Tag,
+  Typography,
+  message,
+} from 'antd';
+import {
+  AimOutlined,
   AppleOutlined,
   CoffeeOutlined,
+  EnvironmentOutlined,
+  FireOutlined,
   MedicineBoxOutlined,
-  RightOutlined,
   ShopOutlined,
   ShoppingOutlined,
 } from '@ant-design/icons';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import LocationModal from '../components/LocationModal';
 import UnifiedCard from '../components/UnifiedCard';
+import { errorMessage } from '../api/http';
+import { fetchNearbyStores } from '../api/store';
+import { useLocationStore } from '../store/location';
+import type { NearbyStores, StoreSummary } from '../types/store';
+import { formatDistanceKm } from '../utils/distance';
 
 const { Title, Text } = Typography;
 
 const categories = [
-  { id: 'waimai', icon: <ShopOutlined />, label: '外卖' },
-  { id: 'food', icon: <CoffeeOutlined />, label: '到店美食' },
-  { id: 'market', icon: <ShoppingOutlined />, label: '超市便利' },
-  { id: 'fruit', icon: <AppleOutlined />, label: '果蔬生鲜' },
-  { id: 'medicine', icon: <MedicineBoxOutlined />, label: '买药' },
+  { id: '全部', icon: <FireOutlined />, label: '全部' },
+  { id: '外卖', icon: <ShopOutlined />, label: '外卖' },
+  { id: '到店美食', icon: <CoffeeOutlined />, label: '到店美食' },
+  { id: '超市便利', icon: <ShoppingOutlined />, label: '超市便利' },
+  { id: '果蔬生鲜', icon: <AppleOutlined />, label: '果蔬生鲜' },
+  { id: '买药', icon: <MedicineBoxOutlined />, label: '买药' },
 ];
 
-interface Shop {
-  name: string;
-  score: number;
-  tags: string[];
-  price: number;
-  time: string;
-  distance: string;
-  emoji: string;
-}
+export default function Home() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocationStore((state) => state.location);
+  const [data, setData] = useState<NearbyStores | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const recommendRef = useRef<HTMLElement>(null);
 
-const shopsByCity: Record<string, Shop[]> = {
-  北京: [
-    { name: '老北京炸酱面馆', score: 4.8, tags: ['面食', '京味'], price: 28, time: '30分钟', distance: '1.2km', emoji: '🍜' },
-    { name: '胡同里铜锅涮肉', score: 4.9, tags: ['火锅', '铜锅'], price: 118, time: '40分钟', distance: '2.0km', emoji: '🍲' },
-    { name: '稻香村糕点铺', score: 4.7, tags: ['糕点', '伴手礼'], price: 35, time: '25分钟', distance: '800m', emoji: '🥮' },
-    { name: '京味烤鸭坊', score: 4.9, tags: ['烤鸭', '聚餐'], price: 158, time: '45分钟', distance: '3.1km', emoji: '🦆' },
-    { name: '三里屯轻食沙拉', score: 4.6, tags: ['轻食', '健康'], price: 32, time: '20分钟', distance: '1.5km', emoji: '🥗' },
-    { name: '国贸便利店', score: 4.5, tags: ['24小时', '零食'], price: 15, time: '15分钟', distance: '500m', emoji: '🏪' },
-  ],
-  上海: [
-    { name: '弄堂小馄饨', score: 4.8, tags: ['馄饨', '早餐'], price: 18, time: '20分钟', distance: '600m', emoji: '🥟' },
-    { name: '本帮红烧肉小馆', score: 4.9, tags: ['本帮菜', '下饭'], price: 68, time: '35分钟', distance: '1.8km', emoji: '🍖' },
-    { name: '外滩咖啡', score: 4.7, tags: ['咖啡', '甜品'], price: 28, time: '15分钟', distance: '900m', emoji: '☕' },
-    { name: '上海生煎大王', score: 4.8, tags: ['生煎', '小吃'], price: 22, time: '25分钟', distance: '1.1km', emoji: '🥟' },
-    { name: '静安轻食工坊', score: 4.6, tags: ['轻食', '健康'], price: 36, time: '22分钟', distance: '1.4km', emoji: '🥗' },
-    { name: '静安便利店', score: 4.5, tags: ['24小时', '零食'], price: 14, time: '12分钟', distance: '400m', emoji: '🏪' },
-  ],
-  广州: [
-    { name: '早茶点心楼', score: 4.9, tags: ['早茶', '点心'], price: 58, time: '30分钟', distance: '1.6km', emoji: '🥟' },
-    { name: '煲仔饭老铺', score: 4.8, tags: ['煲仔饭', '快餐'], price: 30, time: '28分钟', distance: '1.2km', emoji: '🍚' },
-    { name: '烧腊双拼店', score: 4.7, tags: ['烧腊', '下饭'], price: 32, time: '20分钟', distance: '900m', emoji: '🍗' },
-    { name: '老广糖水铺', score: 4.8, tags: ['糖水', '甜品'], price: 16, time: '18分钟', distance: '700m', emoji: '🍧' },
-    { name: '粤式肠粉王', score: 4.9, tags: ['肠粉', '早餐'], price: 15, time: '15分钟', distance: '500m', emoji: '🥢' },
-    { name: '天河便利店', score: 4.5, tags: ['24小时', '零食'], price: 13, time: '10分钟', distance: '350m', emoji: '🏪' },
-  ],
-  深圳: [
-    { name: '潮汕牛肉火锅', score: 4.9, tags: ['火锅', '潮汕'], price: 98, time: '35分钟', distance: '2.2km', emoji: '🥩' },
-    { name: '猪脚饭快餐', score: 4.6, tags: ['快餐', '猪脚饭'], price: 22, time: '18分钟', distance: '800m', emoji: '🍛' },
-    { name: '四季椰子鸡', score: 4.8, tags: ['椰子鸡', '聚餐'], price: 88, time: '40分钟', distance: '2.8km', emoji: '🥥' },
-    { name: '南山轻食沙拉', score: 4.7, tags: ['轻食', '健康'], price: 30, time: '20分钟', distance: '1.0km', emoji: '🥗' },
-    { name: '深圳糖水铺', score: 4.6, tags: ['糖水', '甜品'], price: 18, time: '16分钟', distance: '900m', emoji: '🍧' },
-    { name: '科技园便利店', score: 4.5, tags: ['24小时', '零食'], price: 12, time: '12分钟', distance: '450m', emoji: '🏪' },
-  ],
-};
+  const category = searchParams.get('category') ?? '全部';
+  const keyword = searchParams.get('keyword') ?? '';
 
-export default function Home({ city }: { city: string }) {
-  const shops = shopsByCity[city] ?? [];
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchNearbyStores({
+      latitude: location?.latitude,
+      longitude: location?.longitude,
+      category: category === '全部' ? undefined : category,
+      keyword: keyword || undefined,
+    })
+      .then((result) => {
+        if (!cancelled) {
+          setData(result);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          message.error(errorMessage(error));
+          setData({ items: [], isFallback: false, fallbackCity: null, radiusKm: 5 });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [location?.latitude, location?.longitude, category, keyword]);
+
+  const setCategory = (id: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (id === '全部') {
+      next.delete('category');
+    } else {
+      next.set('category', id);
+    }
+    setSearchParams(next);
+  };
+
+  const openStore = (store: StoreSummary) => {
+    navigate(`/store/${store.id}`);
+  };
 
   return (
     <div className="home">
       <div className="home-inner">
         <section className="hero-section">
-          <div className="hero">
-            <Title level={2}>今天想吃什么？</Title>
-            <Text className="hero-sub">当前城市 · {city}</Text>
-            <Button type="primary" size="large" className="hero-btn">
-              开始点餐
-            </Button>
+          <div className="hero hero-redesigned">
+            <div className="hero-copy">
+              <Text className="hero-kicker">MEIGO LOCAL</Text>
+              <Title level={2}>今天想吃什么？</Title>
+              <Text className="hero-sub">
+                {location ? (
+                  <>
+                    <EnvironmentOutlined /> 送至 {location.address}
+                  </>
+                ) : (
+                  '先设置收货位置，为你推荐附近可以送达的商家'
+                )}
+              </Text>
+              <Space wrap>
+                <Button
+                  type="primary"
+                  size="large"
+                  className="hero-btn"
+                  onClick={() => recommendRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  开始点餐
+                </Button>
+                <Button
+                  size="large"
+                  className="hero-btn ghost"
+                  icon={<AimOutlined />}
+                  onClick={() => setLocationOpen(true)}
+                >
+                  {location ? '修改收货位置' : '定位当前位置'}
+                </Button>
+              </Space>
+            </div>
+            <div className="hero-note">
+              <span className="hero-note-emoji">📍</span>
+              <div>
+                <Text strong>{location ? `${location.city} · 已定位` : '位置未设置'}</Text>
+                <Text type="secondary">
+                  {location ? '按直线距离推荐，下单前可补全门牌号' : '设置位置后即可查看附近商家并下单'}
+                </Text>
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="category-section">
           <UnifiedCard hoverable={false} className="category-card">
             <div className="category-grid">
-              {categories.map((c) => (
-                <div className="category-item" key={c.id}>
-                  <span className="category-icon">{c.icon}</span>
-                  <span className="category-label">{c.label}</span>
-                </div>
+              {categories.map((item) => (
+                <button
+                  type="button"
+                  className={`category-item${category === item.id ? ' active' : ''}`}
+                  key={item.id}
+                  onClick={() => setCategory(item.id)}
+                >
+                  <span className="category-icon">{item.icon}</span>
+                  <span className="category-label">{item.label}</span>
+                </button>
               ))}
             </div>
           </UnifiedCard>
         </section>
 
-        <section className="recommend-section">
+        <section className="recommend-section" ref={recommendRef}>
           <div className="section-head">
             <div>
-              <Title level={4}>为你推荐</Title>
-              <Text type="secondary">{city}附近的好店，都在这里</Text>
+              <Title level={4}>{location ? '附近好店' : '热门好店'}</Title>
+              <Text type="secondary">
+                {keyword
+                  ? `“${keyword}”的搜索结果`
+                  : location
+                    ? `${location.city}附近 ${data?.radiusKm ?? 5} 公里内可配送的商家`
+                    : '设置位置后，距离和配送范围会更准确'}
+              </Text>
             </div>
-            <Button type="link">
-              查看全部 <RightOutlined />
-            </Button>
+            {!location && (
+              <Button type="primary" ghost icon={<AimOutlined />} onClick={() => setLocationOpen(true)}>
+                设置位置
+              </Button>
+            )}
           </div>
 
-          <Row gutter={[20, 20]}>
-            {shops.map((s) => (
-              <Col xs={24} sm={12} md={8} key={s.name}>
-                <UnifiedCard
-                  className="shop-card"
-                  cover={
-                    <div className="shop-cover">
-                      <span className="shop-emoji">{s.emoji}</span>
+          {data?.isFallback && (
+            <Alert
+              className="fallback-alert"
+              type="info"
+              showIcon
+              message={`当前位置附近暂无可配送商家，先为你展示${data.fallbackCity ?? '最近城市'}的热门商家`}
+              action={
+                <Button size="small" onClick={() => setLocationOpen(true)}>
+                  重新定位
+                </Button>
+              }
+            />
+          )}
+
+          {loading ? (
+            <Row gutter={[20, 20]}>
+              {[1, 2, 3, 4, 5, 6].map((key) => (
+                <Col xs={24} sm={12} md={8} key={key}>
+                  <UnifiedCard hoverable={false}>
+                    <Skeleton active paragraph={{ rows: 3 }} />
+                  </UnifiedCard>
+                </Col>
+              ))}
+            </Row>
+          ) : data && data.items.length > 0 ? (
+            <Row gutter={[20, 20]}>
+              {data.items.map((store) => (
+                <Col xs={24} sm={12} md={8} key={store.id}>
+                  <UnifiedCard
+                    className="shop-card"
+                    onClick={() => openStore(store)}
+                    cover={
+                      <div className="shop-cover shop-cover-emoji">
+                        <span className="shop-emoji">{store.emoji ?? '🏬'}</span>
+                        <Tag className="shop-category-tag" bordered={false}>
+                          {store.category ?? '门店'}
+                        </Tag>
+                      </div>
+                    }
+                  >
+                    <div className="shop-title-row">
+                      <div className="shop-title">{store.name}</div>
+                      {store.distanceKm != null && (
+                        <span className="shop-distance distance-strong">
+                          {formatDistanceKm(store.distanceKm)}
+                        </span>
+                      )}
                     </div>
-                  }
-                >
-                  <div className="shop-title">{s.name}</div>
-                  <div className="shop-meta">
-                    <Rate disabled allowHalf defaultValue={s.score} className="shop-rate" />
-                    <span className="shop-score">{s.score}</span>
-                    <span className="shop-distance">· {s.distance}</span>
-                  </div>
-                  <div className="shop-tags">
-                    {s.tags.map((t) => (
-                      <Tag key={t} bordered={false}>
-                        {t}
-                      </Tag>
-                    ))}
-                  </div>
-                  <div className="shop-bottom">
-                    <span className="shop-price">
-                      <span className="price-symbol">¥</span>
-                      {s.price}
-                      <span className="price-unit">起</span>
-                    </span>
-                    <span className="shop-time">{s.time}</span>
-                  </div>
-                </UnifiedCard>
-              </Col>
-            ))}
-          </Row>
+                    <div className="shop-meta">
+                      <Rate disabled allowHalf value={store.score} className="shop-rate" />
+                      <span className="shop-score">{store.score.toFixed(1)}</span>
+                      <span className="shop-distance">· {store.deliveryMinutes} 分钟送达</span>
+                    </div>
+                    <div className="shop-tags">
+                      {store.tags.map((tag) => (
+                        <Tag key={tag} bordered={false}>
+                          {tag}
+                        </Tag>
+                      ))}
+                    </div>
+                    {store.recommendedItems.length > 0 && (
+                      <div className="shop-recommendations" aria-label="推荐商品">
+                        {store.recommendedItems.slice(0, 3).map((item) => (
+                          <span className="shop-recommendation" key={item.id}>
+                            <span>{item.name}</span>
+                            <strong>¥{item.price.toFixed(2)}</strong>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="shop-bottom">
+                      <span className="shop-price">
+                        <span className="price-symbol">¥</span>
+                        {store.minPrice ?? '--'}
+                        <span className="price-unit">起</span>
+                      </span>
+                      <span className="shop-time">{store.productCount} 件商品</span>
+                    </div>
+                    <Text className="shop-address" type="secondary" ellipsis>
+                      <EnvironmentOutlined /> {store.address}
+                    </Text>
+                  </UnifiedCard>
+                </Col>
+              ))}
+            </Row>
+          ) : (
+            <Empty description="没有找到匹配的商家，换个分类或关键词试试" />
+          )}
         </section>
       </div>
+      <LocationModal open={locationOpen} onClose={() => setLocationOpen(false)} />
     </div>
   );
 }

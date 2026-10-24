@@ -1,5 +1,5 @@
 import http, { errorMessage, type ApiEnvelope, unwrap } from './http';
-import type { AuthResult, LoginInput, RegisterInput, StoredUser } from '../types/auth';
+import type { AuthResult, LoginInput, RegisterInput, StoredUser, User } from '../types/auth';
 
 export const DEMO_ACCOUNTS: StoredUser[] = [
   { id: 1, username: 'consumer', password: '123456', nickname: '美食探索家', role: 'consumer' },
@@ -24,4 +24,15 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   } catch (error) {
     throw new Error(errorMessage(error));
   }
+}
+
+export async function updateProfile(input: {
+  nickname?: string;
+  phone?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+}): Promise<User> {
+  const response = await http.patch<ApiEnvelope<User>>('/auth/me', input);
+  return unwrap(response);
 }

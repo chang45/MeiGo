@@ -7,6 +7,10 @@ export interface User {
   username: string;
   nickname: string;
   role: Role;
+  phone?: string | null;
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface StoredUser extends User {

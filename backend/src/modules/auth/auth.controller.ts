@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { AuthService } from './auth.service';
@@ -7,7 +7,10 @@ import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UserResponseDto } from './dto/user-response.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { JwtAuthGuard, JwtPayload } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './decorators/roles.decorator';
 
 /**
  * 认证接入层：注册、登录、当前用户。
@@ -38,5 +41,18 @@ export class AuthController {
   @ApiEnvelopeOk(UserResponseDto)
   me(@CurrentUser() payload: JwtPayload): Promise<UserResponseDto> {
     return this.authService.me(payload.sub);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('consumer')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '更新消费者资料与收货位置' })
+  @ApiEnvelopeOk(UserResponseDto)
+  updateProfile(
+    @CurrentUser() payload: JwtPayload,
+    @Body() dto: UpdateProfileDto,
+  ): Promise<UserResponseDto> {
+    return this.authService.updateProfile(payload.sub, dto);
   }
 }

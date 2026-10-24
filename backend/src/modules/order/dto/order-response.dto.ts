@@ -3,11 +3,14 @@ import { detectCity } from '../../../common/utils/city';
 import { distanceInKm, roundDistance } from '../../../common/utils/geo';
 import { User } from '../../auth/entities/user.entity';
 import { Merchant } from '../../merchant/entities/merchant.entity';
+import { OrderItem } from '../entities/order-item.entity';
 import { Order, OrderStatus } from '../entities/order.entity';
+import { OrderItemResponseDto } from './order-item-response.dto';
 
 interface OrderDistanceContext {
   merchant?: Merchant | null;
   rider?: User | null;
+  items?: OrderItem[];
 }
 
 /**
@@ -65,6 +68,9 @@ export class OrderResponseDto {
   @ApiProperty({ nullable: true })
   deliveredAt!: Date | null;
 
+  @ApiProperty({ type: [OrderItemResponseDto] })
+  items!: OrderItemResponseDto[];
+
   static from(entity: Order, context: OrderDistanceContext = {}): OrderResponseDto {
     const dto = new OrderResponseDto();
     dto.id = entity.id;
@@ -105,6 +111,7 @@ export class OrderResponseDto {
     dto.createTime = entity.createTime;
     dto.acceptedAt = entity.acceptedAt;
     dto.deliveredAt = entity.deliveredAt;
+    dto.items = (context.items ?? []).map(OrderItemResponseDto.from);
     return dto;
   }
 }

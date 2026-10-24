@@ -47,6 +47,30 @@ export class Merchant {
   @Column({ type: 'varchar', length: 500, nullable: true })
   description!: string | null;
 
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  category!: string | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 2,
+    scale: 1,
+    default: 4.7,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
+  score!: number;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  tags!: string | null;
+
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  emoji!: string | null;
+
+  @Column({ name: 'delivery_minutes', type: 'int', default: 30 })
+  deliveryMinutes!: number;
+
   @Column({ type: 'varchar', length: 20, default: 'pending' })
   status!: MerchantStatus;
 

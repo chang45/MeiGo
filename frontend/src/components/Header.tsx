@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Badge, Button, Dropdown, Input, Select, Space, Tag } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -10,26 +11,24 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import LocationModal from './LocationModal';
 import { ROLE_HOME, ROLE_LABELS } from '../types/auth';
 import { useAuthStore } from '../store/auth';
-
-const cities = ['北京', '上海', '广州', '深圳'];
-const cityItems = cities.map((city) => ({ key: city, label: city }));
+import { useLocationStore } from '../store/location';
 
 const searchOptions = ['全部', '外卖', '到店美食', '超市便利', '果蔬生鲜', '买药'].map((value) => ({
   value,
   label: value,
 }));
 
-interface HeaderProps {
-  city: string;
-  onCityChange: (city: string) => void;
-}
-
-export default function Header({ city, onCityChange }: HeaderProps) {
+export default function Header() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const location = useLocationStore((state) => state.location);
+  const [keyword, setKeyword] = useState('');
+  const [category, setCategory] = useState('全部');
+  const [locationOpen, setLocationOpen] = useState(false);
 
   const userMenuItems: MenuProps['items'] = user
     ? [
@@ -53,6 +52,17 @@ export default function Header({ city, onCityChange }: HeaderProps) {
     }
   };
 
+  const search = () => {
+    const params = new URLSearchParams();
+    if (keyword.trim()) {
+      params.set('keyword', keyword.trim());
+    }
+    if (category !== '全部') {
+      params.set('category', category);
+    }
+    navigate({ pathname: '/', search: params.toString() });
+  };
+
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -60,25 +70,39 @@ export default function Header({ city, onCityChange }: HeaderProps) {
           Meigo<span className="logo-dot">.</span>
         </div>
 
-        <Dropdown
-          menu={{ items: cityItems, onClick: ({ key }) => onCityChange(key) }}
-          trigger={['hover']}
-        >
-          <span className="city-switch">
-            <EnvironmentOutlined />
-            {city}
-            <DownOutlined className="city-arrow" />
+        <button type="button" className="location-button" onClick={() => setLocationOpen(true)}>
+          <EnvironmentOutlined />
+          <span className="location-copy">
+            <span className="location-city">
+              {location?.city ?? '设置收货位置'}
+              <DownOutlined className="city-arrow" />
+            </span>
+            {location && <span className="location-address">{location.address}</span>}
           </span>
-        </Dropdown>
+        </button>
 
         <Space.Compact block className="header-search">
-          <Select className="search-select" defaultValue="全部" options={searchOptions} size="large" />
-          <Input className="search-input" placeholder="搜索商家、商品或服务" size="large" />
+          <Select
+            className="search-select"
+            value={category}
+            options={searchOptions}
+            size="large"
+            onChange={setCategory}
+          />
+          <Input
+            className="search-input"
+            placeholder="搜索商家、商品"
+            size="large"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            onPressEnter={search}
+          />
           <Button
             className="search-button"
             size="large"
             icon={<SearchOutlined />}
             aria-label="搜索"
+            onClick={search}
           />
         </Space.Compact>
 
@@ -104,11 +128,17 @@ export default function Header({ city, onCityChange }: HeaderProps) {
               </Button>
             </>
           )}
-          <Badge count={user ? 0 : 1} size="small" offset={[2, -2]}>
-            <ShoppingCartOutlined className="cart-icon" />
+          <Badge count={0} size="small" offset={[2, -2]}>
+            <Button
+              type="text"
+              icon={<ShoppingCartOutlined />}
+              aria-label="我的订单"
+              onClick={() => navigate('/consumer/orders')}
+            />
           </Badge>
         </div>
       </div>
+      <LocationModal open={locationOpen} onClose={() => setLocationOpen(false)} />
     </header>
   );
 }

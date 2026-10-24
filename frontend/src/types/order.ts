@@ -17,6 +17,16 @@ export interface Order {
   createTime: string;
   acceptedAt: string | null;
   deliveredAt: string | null;
+  amount?: number;
+  items?: OrderItem[];
+}
+
+export interface OrderItem {
+  id: number;
+  productId: number | null;
+  productName: string;
+  price: number;
+  quantity: number;
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
