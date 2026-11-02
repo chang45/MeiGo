@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { detectCity } from '../../../common/utils/city';
+import { detectCampus } from '../../../common/utils/campus';
 import { distanceInKm, roundDistance } from '../../../common/utils/geo';
 import { User } from '../../auth/entities/user.entity';
 import { Merchant } from '../../merchant/entities/merchant.entity';
@@ -26,6 +26,9 @@ export class OrderResponseDto {
   @ApiProperty()
   merchantName!: string;
 
+  @ApiProperty({ nullable: true })
+  merchantId!: number | null;
+
   @ApiProperty()
   customerName!: string;
 
@@ -42,7 +45,7 @@ export class OrderResponseDto {
   deliveryLongitude!: number | null;
 
   @ApiProperty({ nullable: true })
-  city!: string | null;
+  campus!: string | null;
 
   @ApiProperty({ nullable: true, description: '商家到顾客的直线距离（公里）' })
   merchantToCustomerDistanceKm!: number | null;
@@ -55,6 +58,18 @@ export class OrderResponseDto {
 
   @ApiProperty()
   amount!: number;
+
+  @ApiProperty({ description: '商品小计（元）' })
+  subtotal!: number;
+
+  @ApiProperty({ description: '配送费（元）' })
+  deliveryFee!: number;
+
+  @ApiProperty({ nullable: true, description: '估算配送路线距离（公里）' })
+  routeDistanceKm!: number | null;
+
+  @ApiProperty({ nullable: true, description: '预计送达时长（分钟）' })
+  etaMinutes!: number | null;
 
   @ApiProperty()
   status!: OrderStatus;
@@ -76,12 +91,13 @@ export class OrderResponseDto {
     dto.id = entity.id;
     dto.orderNo = entity.orderNo;
     dto.merchantName = entity.merchantName;
+    dto.merchantId = entity.merchantId;
     dto.customerName = entity.customerName;
     dto.customerPhone = entity.customerPhone;
     dto.deliveryAddress = entity.deliveryAddress;
     dto.deliveryLatitude = entity.deliveryLatitude;
     dto.deliveryLongitude = entity.deliveryLongitude;
-    dto.city = detectCity(entity.deliveryAddress);
+    dto.campus = detectCampus(entity.deliveryAddress);
     dto.merchantToCustomerDistanceKm = roundDistance(
       distanceInKm(
         context.merchant?.latitude,
@@ -107,6 +123,10 @@ export class OrderResponseDto {
       ),
     );
     dto.amount = entity.amount;
+    dto.subtotal = Math.round((entity.amount - entity.deliveryFee) * 100) / 100;
+    dto.deliveryFee = entity.deliveryFee;
+    dto.routeDistanceKm = entity.routeDistanceKm;
+    dto.etaMinutes = entity.etaMinutes;
     dto.status = entity.status;
     dto.createTime = entity.createTime;
     dto.acceptedAt = entity.acceptedAt;

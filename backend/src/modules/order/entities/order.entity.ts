@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { nullableFloatTransformer } from '../../../common/utils/geo';
 
-export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
+export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed' | 'cancelled';
 
 /**
  * 订单领域实体，与表 orders 对应。
@@ -64,6 +64,32 @@ export class Order {
     },
   })
   amount!: number;
+
+  @Column({
+    name: 'delivery_fee',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 0,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
+  deliveryFee!: number;
+
+  @Column({
+    name: 'route_distance_km',
+    type: 'numeric',
+    precision: 6,
+    scale: 2,
+    nullable: true,
+    transformer: nullableFloatTransformer,
+  })
+  routeDistanceKm!: number | null;
+
+  @Column({ name: 'eta_minutes', type: 'int', nullable: true })
+  etaMinutes!: number | null;
 
   @Column({ type: 'varchar', length: 20, default: 'pending' })
   status!: OrderStatus;

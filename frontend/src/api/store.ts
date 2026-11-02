@@ -34,3 +34,11 @@ export function createConsumerOrder(body: {
 export function fetchMyOrders(): Promise<Order[]> {
   return http.get<ApiEnvelope<Order[]>>('/orders').then(unwrap);
 }
+
+export function fetchOrderDetail(id: number): Promise<Order> {
+  return http.get<ApiEnvelope<Order>>(`/orders/${id}`).then(unwrap);
+}
+
+export function cancelConsumerOrder(id: number): Promise<Order> {
+  return http.post<ApiEnvelope<Order>>(`/orders/${id}/cancel`).then(unwrap);
+}

@@ -7,19 +7,20 @@ export interface StoreSummary {
   tags: string[];
   emoji: string | null;
   address: string;
-  city: string | null;
+  campus: string | null;
   isOpen: boolean;
   deliveryMinutes: number;
   distanceKm: number | null;
   minPrice: number | null;
   productCount: number;
+  minOrderAmount: number;
+  deliveryFee: number;
+  routeDistanceKm: number | null;
   recommendedItems: { id: number; name: string; price: number }[];
 }
 
 export interface NearbyStores {
   items: StoreSummary[];
-  isFallback: boolean;
-  fallbackCity: string | null;
   radiusKm: number;
 }
 

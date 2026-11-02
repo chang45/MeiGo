@@ -11,6 +11,9 @@ import { DataSource, FindOptionsWhere, In, IsNull, Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { Merchant } from '../merchant/entities/merchant.entity';
 import { Product } from '../product/entities/product.entity';
+import { distanceInKm } from '../../common/utils/geo';
+import { resolveSpotCoordinates } from '../../common/utils/geocode';
+import { estimateRouteDistanceKm } from '../../common/utils/route';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderResponseDto } from './dto/order-response.dto';
 import { RevenueOverviewDto } from './dto/revenue-overview.dto';
@@ -107,10 +110,17 @@ export class OrderService {
     }
 
     const address = dto.address?.trim() || user.address;
-    const latitude = dto.latitude ?? user.latitude;
-    const longitude = dto.longitude ?? user.longitude;
+    let latitude = dto.latitude ?? user.latitude;
+    let longitude = dto.longitude ?? user.longitude;
     const phone = dto.phone?.trim() || user.phone;
 
+    if (!address || latitude == null || longitude == null) {
+      const resolved = resolveSpotCoordinates(address);
+      if (resolved) {
+        latitude = resolved.latitude;
+        longitude = resolved.longitude;
+      }
+    }
     if (!address || latitude == null || longitude == null) {
       throw new BadRequestException('请先设置收货地址和当前位置后再下单');
     }
@@ -158,6 +168,17 @@ export class OrderService {
       }
       await manager.getRepository(Product).save(products);
 
+      const subtotal = Math.round(amount * 100) / 100;
+      if (subtotal < merchant.minOrderAmount) {
+        throw new BadRequestException(
+          `订单金额未达到起送价 ¥${merchant.minOrderAmount.toFixed(2)}，还差 ¥${(merchant.minOrderAmount - subtotal).toFixed(2)}`,
+        );
+      }
+      const routeDistanceKm = estimateRouteDistanceKm(
+        distanceInKm(merchant.latitude, merchant.longitude, latitude, longitude),
+      );
+      const deliveryFee = merchant.deliveryFee;
+
       const order = manager.getRepository(Order).create({
         orderNo: `MT${Date.now()}${Math.floor(Math.random() * 900 + 100)}`,
         merchantId: merchant.id,
@@ -168,7 +189,10 @@ export class OrderService {
         deliveryAddress: address,
         deliveryLatitude: latitude,
         deliveryLongitude: longitude,
-        amount: Math.round(amount * 100) / 100,
+        amount: Math.round((subtotal + deliveryFee) * 100) / 100,
+        deliveryFee,
+        routeDistanceKm,
+        etaMinutes: merchant.deliveryMinutes,
         status: 'pending',
       });
       const savedOrder = await manager.getRepository(Order).save(order);
@@ -204,9 +228,35 @@ export class OrderService {
     return result;
   }
 
+  /** 消费者取消待接单订单，并恢复商品库存。 */
+  async cancelConsumerOrder(userId: number, id: number): Promise<OrderResponseDto> {
+    await this.dataSource.transaction(async (manager) => {
+      const order = await manager.getRepository(Order).findOneBy({ id, customerUserId: userId });
+      if (!order) {
+        throw new NotFoundException('订单不存在');
+      }
+      if (order.status !== 'pending') {
+        throw new BadRequestException('只有待商家接单的订单可以取消');
+      }
+      const items = await manager.getRepository(OrderItem).find({ where: { orderId: id } });
+      for (const item of items) {
+        if (item.productId != null) {
+          await manager.getRepository(Product).increment({ id: item.productId }, 'stock', item.quantity);
+        }
+      }
+      order.status = 'cancelled';
+      await manager.save(order);
+    });
+
+    const order = await this.orderRepository.findOneByOrFail({ id });
+    this.logger.log(`消费者 ${userId} 取消订单 ${order.orderNo}`);
+    const [result] = await this.toResponses([order], undefined, true);
+    return result;
+  }
+
   // ---------- 骑手 ----------
 
-  /** 待取货订单：商家已出餐（ready）且尚未被任何骑手领取。 */
+  /** 可抢订单：商家已出餐（ready）且尚未被任何骑手抢走。 */
   async findAvailable(riderId: number): Promise<OrderResponseDto[]> {
     const orders = await this.orderRepository.find({
       where: { status: 'ready', riderId: IsNull() },
@@ -238,7 +288,7 @@ export class OrderService {
     return this.toResponses(orders);
   }
 
-  /** 骑手取货：ready → delivering，条件更新保证同一订单只被一名骑手领取。 */
+  /** 骑手抢单：ready → delivering，条件更新保证同一订单只被一名骑手抢到。 */
   async accept(id: number, riderId: number): Promise<OrderResponseDto> {
     const result = await this.orderRepository.update(
       { id, status: 'ready', riderId: IsNull() },
@@ -249,11 +299,11 @@ export class OrderService {
       if (!existing) {
         throw new NotFoundException('订单不存在');
       }
-      throw new ConflictException('订单已被其他骑手取货或已失效');
+      throw new ConflictException('订单已被其他骑手抢走或已失效');
     }
 
     const order = await this.orderRepository.findOneByOrFail({ id });
-    this.logger.log(`骑手 ${riderId} 取货配送 ${order.orderNo}`);
+    this.logger.log(`骑手 ${riderId} 抢单 ${order.orderNo}`);
     return this.toResponse(order);
   }
 

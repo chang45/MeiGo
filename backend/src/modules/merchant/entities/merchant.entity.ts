@@ -71,6 +71,32 @@ export class Merchant {
   @Column({ name: 'delivery_minutes', type: 'int', default: 30 })
   deliveryMinutes!: number;
 
+  @Column({
+    name: 'min_order_amount',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 20,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
+  minOrderAmount!: number;
+
+  @Column({
+    name: 'delivery_fee',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 3,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => parseFloat(value),
+    },
+  })
+  deliveryFee!: number;
+
   @Column({ type: 'varchar', length: 20, default: 'pending' })
   status!: MerchantStatus;
 

@@ -9,7 +9,7 @@ import { OrderResponseDto } from './dto/order-response.dto';
 import { OrderService } from './order.service';
 
 /**
- * 骑手订单接入层：可接单、配送中、配送记录与状态流转。
+ * 骑手订单接入层：抢单、我的配送、配送记录与状态流转。
  */
 @ApiTags('骑手订单')
 @ApiBearerAuth()
@@ -20,7 +20,7 @@ export class RiderOrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Get('available')
-  @ApiOperation({ summary: '可接订单列表（待取货）' })
+  @ApiOperation({ summary: '可抢订单列表（先抢先得）' })
   @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
   available(@CurrentUser() user: JwtPayload): Promise<OrderResponseDto[]> {
     return this.orderService.findAvailable(user.sub);
@@ -41,7 +41,7 @@ export class RiderOrderController {
   }
 
   @Post(':id/accept')
-  @ApiOperation({ summary: '取货并开始配送（ready → delivering）' })
+  @ApiOperation({ summary: '抢单（ready → delivering）' })
   @ApiEnvelopeCreated(OrderResponseDto)
   accept(
     @Param('id', ParseIntPipe) id: number,

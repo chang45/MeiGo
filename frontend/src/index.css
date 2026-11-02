@@ -341,6 +341,11 @@ body {
   font-size: 13px;
 }
 
+.shop-fee {
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--border);
@@ -976,6 +981,20 @@ body {
   font-size: 18px;
 }
 
+.checkout-fee {
+  margin-top: 10px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--border);
+}
+
+.checkout-fee > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
 /* ---------- Consumer center ---------- */
 .consumer-order-card {
   margin-bottom: 14px;
@@ -1071,6 +1090,53 @@ body {
 .order-amount {
   color: #d4380d;
   font-size: 20px;
+}
+
+.consumer-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.order-detail-page {
+  max-width: 760px;
+}
+
+.order-detail-head {
+  margin-bottom: 16px;
+}
+
+.order-detail-steps {
+  margin: 18px 0 12px;
+}
+
+.order-detail-card {
+  margin-bottom: 16px;
+}
+
+.order-detail-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.order-detail-item span:nth-child(2) {
+  flex: 1;
+}
+
+.order-detail-total {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.order-detail-total strong {
+  color: #d4380d;
+  font-size: 18px;
 }
 
 .address-card {

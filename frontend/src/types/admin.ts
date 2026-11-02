@@ -18,7 +18,7 @@ export interface Merchant {
   address: string;
   latitude: number | null;
   longitude: number | null;
-  city: string | null;
+  campus: string | null;
   description: string | null;
   status: MerchantStatus;
   isOpen: boolean;

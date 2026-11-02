@@ -30,7 +30,7 @@ export class MerchantOrderController {
 
   @Get()
   @ApiOperation({ summary: '本店订单列表' })
-  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'accepted', 'ready', 'delivering', 'completed'] })
+  @ApiQuery({ name: 'status', required: false, enum: ['pending', 'accepted', 'ready', 'delivering', 'completed', 'cancelled'] })
   @ApiEnvelopeOk(OrderResponseDto, { isArray: true })
   async findAll(
     @CurrentUser() user: JwtPayload,

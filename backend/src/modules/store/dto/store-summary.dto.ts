@@ -39,7 +39,7 @@ export class StoreSummaryDto {
   address!: string;
 
   @ApiProperty({ nullable: true })
-  city!: string | null;
+  campus!: string | null;
 
   @ApiProperty()
   isOpen!: boolean;
@@ -56,6 +56,15 @@ export class StoreSummaryDto {
   @ApiProperty()
   productCount!: number;
 
+  @ApiProperty({ example: 20, description: '起送价（元）' })
+  minOrderAmount!: number;
+
+  @ApiProperty({ example: 3, description: '配送费（元）' })
+  deliveryFee!: number;
+
+  @ApiProperty({ nullable: true, description: '估算配送路线距离（公里）' })
+  routeDistanceKm!: number | null;
+
   @ApiProperty({ type: [StoreRecommendedItemDto], description: '适合在门店卡片展示的招牌商品' })
   recommendedItems!: StoreRecommendedItemDto[];
 }
@@ -64,12 +73,6 @@ export class StoreSummaryDto {
 export class NearbyStoresDto {
   @ApiProperty({ type: [StoreSummaryDto] })
   items!: StoreSummaryDto[];
-
-  @ApiProperty({ description: '附近范围内无门店时，是否展示最近城市的热门门店' })
-  isFallback!: boolean;
-
-  @ApiProperty({ nullable: true })
-  fallbackCity!: string | null;
 
   @ApiProperty()
   radiusKm!: number;

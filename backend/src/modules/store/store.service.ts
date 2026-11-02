@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { distanceInKm, roundDistance } from '../../common/utils/geo';
+import { estimateRouteDistanceKm } from '../../common/utils/route';
 import { MerchantService } from '../merchant/merchant.service';
 import type { MerchantResponseDto } from '../merchant/dto/merchant-response.dto';
 import { ProductService } from '../product/product.service';
@@ -7,7 +8,7 @@ import { NearbyStoresDto, StoreSummaryDto } from './dto/store-summary.dto';
 import { NearbyStoresQueryDto } from './dto/nearby-stores-query.dto';
 import { StoreDetailDto, StoreProductDto } from './dto/store-detail.dto';
 
-const NEARBY_RADIUS_KM = 10;
+const NEARBY_RADIUS_KM = 3;
 const DEFAULT_LIMIT = 18;
 
 /**
@@ -20,7 +21,7 @@ export class StoreService {
     private readonly productService: ProductService,
   ) {}
 
-  /** 查询附近门店；范围外时回退到最近城市的热门门店。 */
+  /** 查询校园周边门店；没有定位时按评分展示。 */
   async findNearby(query: NearbyStoresQueryDto): Promise<NearbyStoresDto> {
     const approved = await this.merchantService.findAll('approved');
     let stores = approved.filter(
@@ -46,30 +47,17 @@ export class StoreService {
     if (query.latitude == null || query.longitude == null) {
       return {
         items: summaries.sort((a, b) => b.score - a.score).slice(0, limit),
-        isFallback: false,
-        fallbackCity: null,
         radiusKm: NEARBY_RADIUS_KM,
       };
     }
 
-    const sorted = summaries.sort(
+    const nearby = summaries
+      .sort(
       (a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY),
-    );
-    const nearby = sorted.filter((store) => (store.distanceKm ?? Number.POSITIVE_INFINITY) <= NEARBY_RADIUS_KM);
-    if (nearby.length > 0) {
-      return { items: nearby.slice(0, limit), isFallback: false, fallbackCity: null, radiusKm: NEARBY_RADIUS_KM };
-    }
-
-    const fallbackCity = sorted[0]?.city ?? null;
-    const fallback = fallbackCity
-      ? sorted.filter((store) => store.city === fallbackCity)
-      : sorted;
-    return {
-      items: fallback.slice(0, limit),
-      isFallback: fallback.length > 0,
-      fallbackCity,
-      radiusKm: NEARBY_RADIUS_KM,
-    };
+      )
+      .filter((store) => (store.distanceKm ?? Number.POSITIVE_INFINITY) <= NEARBY_RADIUS_KM)
+      .slice(0, limit);
+    return { items: nearby, radiusKm: NEARBY_RADIUS_KM };
   }
 
   /** 查询门店详情与在售商品。 */
@@ -112,7 +100,7 @@ export class StoreService {
         tags: store.tags,
         emoji: store.emoji,
         address: store.address,
-        city: store.city,
+        campus: store.campus,
         isOpen: store.isOpen,
         deliveryMinutes: store.deliveryMinutes,
         distanceKm: roundDistance(
@@ -120,6 +108,11 @@ export class StoreService {
         ),
         minPrice: productSummary?.minPrice ?? null,
         productCount: productSummary?.productCount ?? 0,
+        minOrderAmount: store.minOrderAmount ?? 0,
+        deliveryFee: store.deliveryFee ?? 0,
+        routeDistanceKm: estimateRouteDistanceKm(
+          distanceInKm(latitude, longitude, store.latitude, store.longitude),
+        ),
         recommendedItems: productSummary?.recommendedItems ?? [],
       };
     });

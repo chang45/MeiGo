@@ -38,12 +38,12 @@ export default function RiderDeliveringPage() {
 
   return (
     <>
-      <Paragraph type="secondary">正在配送的订单，送达后点击确认完成。</Paragraph>
-      <Card title={<Space><CarOutlined />配送中</Space>} className="workspace-card">
+      <Paragraph type="secondary">你已抢到的订单，送达后点击确认完成。</Paragraph>
+      <Card title={<Space><CarOutlined />我的配送</Space>} className="workspace-card">
         <RiderOrderList
           orders={orders}
           loading={loading}
-          emptyText="暂无配送中的订单"
+          emptyText="暂无进行中的配送"
           renderActions={(order) => [
             <Button key="deliver" type="primary" size="small" onClick={() => void deliver(order.id)}>
               确认送达

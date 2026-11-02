@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { detectCity } from '../../../common/utils/city';
+import { detectCampus } from '../../../common/utils/campus';
 import { Merchant, MerchantStatus } from '../entities/merchant.entity';
 
 /**
@@ -28,7 +28,7 @@ export class MerchantResponseDto {
   longitude!: number | null;
 
   @ApiProperty({ nullable: true })
-  city!: string | null;
+  campus!: string | null;
 
   @ApiProperty({ nullable: true })
   description!: string | null;
@@ -47,6 +47,12 @@ export class MerchantResponseDto {
 
   @ApiProperty({ example: 30 })
   deliveryMinutes!: number;
+
+  @ApiProperty({ example: 20, description: '起送价（元）' })
+  minOrderAmount!: number;
+
+  @ApiProperty({ example: 3, description: '配送费（元）' })
+  deliveryFee!: number;
 
   @ApiProperty()
   status!: MerchantStatus;
@@ -75,13 +81,15 @@ export class MerchantResponseDto {
     dto.address = entity.address;
     dto.latitude = entity.latitude;
     dto.longitude = entity.longitude;
-    dto.city = detectCity(entity.address);
+    dto.campus = detectCampus(entity.address);
     dto.description = entity.description;
     dto.category = entity.category;
     dto.score = entity.score;
     dto.tags = entity.tags ? entity.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [];
     dto.emoji = entity.emoji;
     dto.deliveryMinutes = entity.deliveryMinutes;
+    dto.minOrderAmount = entity.minOrderAmount;
+    dto.deliveryFee = entity.deliveryFee;
     dto.status = entity.status;
     dto.isOpen = entity.isOpen;
     dto.rejectReason = entity.rejectReason;

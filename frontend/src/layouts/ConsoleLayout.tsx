@@ -30,8 +30,8 @@ const workspaceMenus: Record<Role, MenuProps['items']> = {
   ],
   merchant: [],
   rider: [
-    { key: '/rider/available', label: '待接订单', icon: <InboxOutlined /> },
-    { key: '/rider/delivering', label: '配送中', icon: <CarOutlined /> },
+    { key: '/rider/available', label: '抢单大厅', icon: <InboxOutlined /> },
+    { key: '/rider/delivering', label: '我的配送', icon: <CarOutlined /> },
     { key: '/rider/history', label: '配送记录', icon: <CheckCircleOutlined /> },
   ],
   admin: [

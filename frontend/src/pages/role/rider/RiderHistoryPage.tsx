@@ -28,7 +28,7 @@ export default function RiderHistoryPage() {
 
   return (
     <>
-      <Paragraph type="secondary">历史配送记录。</Paragraph>
+      <Paragraph type="secondary">已完成的配送记录。</Paragraph>
       <Card title={<Space><CheckCircleOutlined />配送记录</Space>} className="workspace-card">
         <RiderOrderList orders={orders} loading={loading} emptyText="暂无配送记录" />
       </Card>

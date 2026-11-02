@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/http';
 import { fetchMyOrders } from '../../api/store';
 import { useAuthStore } from '../../store/auth';
-import { useLocationStore } from '../../store/location';
+import { useActiveLocation } from '../../store/location';
 import type { Order } from '../../types/order';
 
 const { Paragraph } = Typography;
@@ -18,7 +18,7 @@ const { Paragraph } = Typography;
 export default function ConsumerHome() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const location = useLocationStore((state) => state.location);
+  const { location } = useActiveLocation();
   const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function ConsumerHome() {
           <Space wrap>
             <Tag color="blue">当前收货位置</Tag>
             <Typography.Text>
-              {location ? `${location.city} · ${location.address}` : '尚未设置，点餐前需要先设置位置'}
+              {location ? `${location.campus} · ${location.spot}` : '尚未设置，点餐前需要先设置位置'}
             </Typography.Text>
           </Space>
           <Space wrap>

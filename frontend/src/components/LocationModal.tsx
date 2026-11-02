@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Divider, Form, Input, Modal, Select, Space, Typography, message } from 'antd';
 import { AimOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { updateProfile } from '../api/auth';
-import { useAuthStore } from '../store/auth';
-import { useLocationStore } from '../store/location';
-import { CITY_CENTERS, nearestCity } from '../utils/geo';
+import { useActiveLocation } from '../store/location';
+import { CAMPUS_NAME, CAMPUS_SPOTS, nearestSpot } from '../utils/geo';
 
 const { Text } = Typography;
 
 interface LocationFormValues {
-  city: string;
-  address: string;
+  spot: string;
+  detail: string;
 }
 
 interface LocationModalProps {
@@ -23,51 +21,45 @@ export default function LocationModal({ open, onClose }: LocationModalProps) {
   const [locating, setLocating] = useState(false);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [source, setSource] = useState<'gps' | 'manual'>('manual');
-  const location = useLocationStore((state) => state.location);
-  const setLocation = useLocationStore((state) => state.setLocation);
-  const user = useAuthStore((state) => state.user);
-  const setUser = useAuthStore((state) => state.setUser);
+  const { location, setLocation } = useActiveLocation();
 
   useEffect(() => {
     if (!open) {
       return;
     }
-    const fallbackCity = location?.city ?? '上海';
+    const fallbackSpot = location?.spot ?? '一号宿舍楼';
     form.setFieldsValue({
-      city: fallbackCity,
-      address: location?.address ?? '',
+      spot: fallbackSpot,
+      detail: location?.detail ?? '',
     });
     setCoords(
       location
         ? { latitude: location.latitude, longitude: location.longitude }
-        : CITY_CENTERS[fallbackCity],
+        : CAMPUS_SPOTS[fallbackSpot],
     );
     setSource(location?.source ?? 'manual');
   }, [open, location, form]);
 
   const locate = () => {
     if (!navigator.geolocation) {
-      message.error('当前浏览器不支持定位，请手动选择城市和地址');
+      message.error('当前浏览器不支持定位，请手动选择送达地点');
       return;
     }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        const nearest = nearestCity(latitude, longitude);
+        const nearest = nearestSpot(latitude, longitude);
         setCoords({ latitude, longitude });
         setSource('gps');
-        form.setFieldsValue({
-          city: nearest.city,
-          address: form.getFieldValue('address') || `${nearest.city}当前位置（请补充门牌号）`,
-        });
-        message.success(`定位成功，已匹配到${nearest.city}`);
+        form.setFieldsValue({ spot: nearest.spot });
+        message.success(`定位成功，已匹配到${nearest.spot}`);
         setLocating(false);
       },
       (error) => {
         const text =
           error.code === error.PERMISSION_DENIED
-            ? '你没有允许定位权限，可以手动选择城市和填写地址'
+            ? '你没有允许定位权限，可以手动选择送达地点'
             : '定位失败，请检查定位服务后重试';
         message.warning(text);
         setLocating(false);
@@ -77,33 +69,23 @@ export default function LocationModal({ open, onClose }: LocationModalProps) {
   };
 
   const save = async (values: LocationFormValues) => {
-    const center = coords ?? CITY_CENTERS[values.city];
-    const address = values.address.trim();
-    if (!address) {
-      message.error('请填写能送达的详细地址');
-      return;
+    const spotCenter = CAMPUS_SPOTS[values.spot];
+    const center = source === 'gps' && coords ? coords : spotCenter;
+    const detail = values.detail.trim();
+    try {
+      await setLocation({
+        campus: CAMPUS_NAME,
+        spot: values.spot,
+        detail,
+        latitude: center.latitude,
+        longitude: center.longitude,
+        source,
+      });
+      message.success('收货位置已保存，正在为你推荐校内商家');
+      onClose();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : '保存失败');
     }
-    setLocation({
-      city: values.city,
-      address,
-      latitude: center.latitude,
-      longitude: center.longitude,
-      source,
-    });
-    if (user?.role === 'consumer') {
-      try {
-        const updated = await updateProfile({
-          address,
-          latitude: center.latitude,
-          longitude: center.longitude,
-        });
-        setUser(updated);
-      } catch {
-        // 位置已保存在本地，网络异常时不影响继续浏览。
-      }
-    }
-    message.success('收货位置已保存，正在为你推荐附近商家');
-    onClose();
   };
 
   return (
@@ -122,38 +104,37 @@ export default function LocationModal({ open, onClose }: LocationModalProps) {
       <Alert
         type="info"
         showIcon
-        message="先确认位置，再为你推荐可以送达的商家"
-        description="定位用于估算商家距离。保存详细地址后就可以点餐。"
+        message="选择校内送达地点，为你推荐可配送的商家"
+        description="校园外卖只配送校内及周边，距离按直线估算。"
         style={{ marginBottom: 16 }}
       />
       <Button block size="large" icon={<AimOutlined />} loading={locating} onClick={locate}>
         使用浏览器当前位置
       </Button>
-      <Divider plain>或手动填写</Divider>
+      <Divider plain>或手动选择</Divider>
       <Form<LocationFormValues> form={form} layout="vertical" onFinish={save}>
-        <Form.Item label="城市" name="city" rules={[{ required: true, message: '请选择城市' }]}>
+        <Form.Item label="学校">
+          <Text strong>{CAMPUS_NAME}</Text>
+        </Form.Item>
+        <Form.Item label="送达地点" name="spot" rules={[{ required: true, message: '请选择送达地点' }]}>
           <Select
-            options={Object.keys(CITY_CENTERS).map((city) => ({ value: city, label: city }))}
-            onChange={(city) => {
-              setCoords(CITY_CENTERS[city]);
+            options={Object.keys(CAMPUS_SPOTS).map((spot) => ({ value: spot, label: spot }))}
+            onChange={(spot) => {
+              setCoords(CAMPUS_SPOTS[spot]);
               setSource('manual');
             }}
           />
         </Form.Item>
-        <Form.Item
-          label="详细收货地址"
-          name="address"
-          rules={[{ required: true, message: '请填写楼栋、门牌号等详细地址' }]}
-        >
-          <Input placeholder="例如：杨浦区国定路 335 号 3 号楼 501" maxLength={200} />
+        <Form.Item label="补充说明（楼栋 / 门牌，选填）" name="detail">
+          <Input placeholder="例如：3 栋 501 室" maxLength={50} />
         </Form.Item>
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
           {source === 'gps'
             ? '已使用浏览器定位，距离按真实坐标估算。'
-            : '手动选择城市时按城市中心估算距离。'}
+            : '手动选择时按所选地点中心估算距离。'}
         </Text>
         <Button type="primary" htmlType="submit" block size="large">
-          保存并查看附近商家
+          保存并查看校内商家
         </Button>
       </Form>
     </Modal>

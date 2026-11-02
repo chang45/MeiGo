@@ -8,6 +8,7 @@ import Forbidden from '../pages/Forbidden';
 import NotFound from '../pages/NotFound';
 import ConsumerHome from '../pages/role/ConsumerHome';
 import ConsumerOrdersPage from '../pages/role/ConsumerOrdersPage';
+import ConsumerOrderDetailPage from '../pages/role/ConsumerOrderDetailPage';
 import ConsumerAddressPage from '../pages/role/ConsumerAddressPage';
 import StoreDetailPage from '../pages/StoreDetail';
 import MerchantHome from '../pages/role/MerchantHome';
@@ -42,6 +43,7 @@ export default function AppRouter() {
         <Route element={<ConsoleLayout />}>
           <Route path="consumer" element={<ConsumerHome />} />
           <Route path="consumer/orders" element={<ConsumerOrdersPage />} />
+          <Route path="consumer/orders/:id" element={<ConsumerOrderDetailPage />} />
           <Route path="consumer/address" element={<ConsumerAddressPage />} />
         </Route>
       </Route>

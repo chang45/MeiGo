@@ -26,7 +26,7 @@ import LocationModal from '../components/LocationModal';
 import { errorMessage } from '../api/http';
 import { createConsumerOrder, fetchStoreDetail } from '../api/store';
 import { useAuthStore } from '../store/auth';
-import { useLocationStore } from '../store/location';
+import { fullAddress, useActiveLocation } from '../store/location';
 import type { StoreDetail, StoreProduct } from '../types/store';
 import { formatDistanceKm } from '../utils/distance';
 
@@ -35,7 +35,7 @@ const { Title, Text } = Typography;
 export default function StoreDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocationStore((state) => state.location);
+  const { location } = useActiveLocation();
   const user = useAuthStore((state) => state.user);
   const [detail, setDetail] = useState<StoreDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,7 +146,7 @@ export default function StoreDetailPage() {
     try {
       await createConsumerOrder({
         merchantId: detail.store.id,
-        address: location.address,
+        address: fullAddress(location),
         latitude: location.latitude,
         longitude: location.longitude,
         phone,
@@ -187,6 +187,9 @@ export default function StoreDetailPage() {
   }
 
   const { store } = detail;
+  const deliveryFee = store.deliveryFee ?? 0;
+  const checkoutTotal = cartTotal + deliveryFee;
+  const shortfall = Math.max(0, (store.minOrderAmount ?? 0) - cartTotal);
 
   return (
     <div className="store-page">
@@ -208,9 +211,11 @@ export default function StoreDetailPage() {
             <span>{store.deliveryMinutes} 分钟送达</span>
             {store.distanceKm != null && (
               <span>
-                <EnvironmentOutlined /> 距你 {formatDistanceKm(store.distanceKm)}
+                <EnvironmentOutlined /> 距你 {formatDistanceKm(store.routeDistanceKm ?? store.distanceKm)}
               </span>
             )}
+            <span>起送 ¥{store.minOrderAmount}</span>
+            <span>配送费 ¥{store.deliveryFee}</span>
             <span>{store.productCount} 件在售</span>
           </div>
           <Text type="secondary">{store.address}</Text>
@@ -303,8 +308,8 @@ export default function StoreDetailPage() {
         <div className="checkout-address">
           <EnvironmentOutlined />
           <div>
-            <Text strong>{location?.address}</Text>
-            <Text type="secondary">{location?.city} · 收货位置</Text>
+            <Text strong>{location ? fullAddress(location) : '未设置位置'}</Text>
+            <Text type="secondary">校内配送 · 收货位置</Text>
           </div>
           <Button size="small" onClick={() => setLocationOpen(true)}>
             修改
@@ -318,10 +323,29 @@ export default function StoreDetailPage() {
             <strong>¥{(line.product.price * line.quantity).toFixed(2)}</strong>
           </div>
         ))}
-        <div className="checkout-total">
-          <span>合计</span>
-          <strong>¥{cartTotal.toFixed(2)}</strong>
+        <div className="checkout-fee">
+          <div>
+            <span>商品小计</span>
+            <strong>¥{cartTotal.toFixed(2)}</strong>
+          </div>
+          <div>
+            <span>配送费</span>
+            <strong>¥{deliveryFee.toFixed(2)}</strong>
+          </div>
         </div>
+        {shortfall > 0 ? (
+          <Alert
+            type="warning"
+            showIcon
+            message={`还差 ¥${shortfall.toFixed(2)} 达到起送价 ¥${store.minOrderAmount.toFixed(2)}`}
+            style={{ marginBottom: 14 }}
+          />
+        ) : (
+          <div className="checkout-total">
+            <span>合计</span>
+            <strong>¥{checkoutTotal.toFixed(2)}</strong>
+          </div>
+        )}
         {!user ? (
           <Alert
             type="info"
@@ -347,8 +371,15 @@ export default function StoreDetailPage() {
             >
               <Input placeholder="用于骑手联系你" maxLength={11} />
             </Form.Item>
-            <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
-              提交订单 · ¥{cartTotal.toFixed(2)}
+            <Button
+              type="primary"
+              htmlType="submit"
+              block
+              size="large"
+              loading={submitting}
+              disabled={shortfall > 0}
+            >
+              提交订单 · ¥{checkoutTotal.toFixed(2)}
             </Button>
           </Form>
         )}

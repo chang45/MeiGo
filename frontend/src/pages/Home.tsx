@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   Button,
   Col,
   Empty,
@@ -27,7 +26,7 @@ import LocationModal from '../components/LocationModal';
 import UnifiedCard from '../components/UnifiedCard';
 import { errorMessage } from '../api/http';
 import { fetchNearbyStores } from '../api/store';
-import { useLocationStore } from '../store/location';
+import { useActiveLocation } from '../store/location';
 import type { NearbyStores, StoreSummary } from '../types/store';
 import { formatDistanceKm } from '../utils/distance';
 
@@ -45,7 +44,7 @@ const categories = [
 export default function Home() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const location = useLocationStore((state) => state.location);
+  const { location } = useActiveLocation();
   const [data, setData] = useState<NearbyStores | null>(null);
   const [loading, setLoading] = useState(true);
   const [locationOpen, setLocationOpen] = useState(false);
@@ -71,7 +70,7 @@ export default function Home() {
       .catch((error) => {
         if (!cancelled) {
           message.error(errorMessage(error));
-          setData({ items: [], isFallback: false, fallbackCity: null, radiusKm: 5 });
+          setData({ items: [], radiusKm: 3 });
         }
       })
       .finally(() => {
@@ -109,10 +108,10 @@ export default function Home() {
               <Text className="hero-sub">
                 {location ? (
                   <>
-                    <EnvironmentOutlined /> 送至 {location.address}
+                    <EnvironmentOutlined /> 送至 {location.spot}
                   </>
                 ) : (
-                  '先设置收货位置，为你推荐附近可以送达的商家'
+                  '先选择校内送达地点，为你推荐可以配送的商家'
                 )}
               </Text>
               <Space wrap>
@@ -137,9 +136,9 @@ export default function Home() {
             <div className="hero-note">
               <span className="hero-note-emoji">📍</span>
               <div>
-                <Text strong>{location ? `${location.city} · 已定位` : '位置未设置'}</Text>
+                <Text strong>{location ? `${location.campus} · ${location.spot}` : '位置未设置'}</Text>
                 <Text type="secondary">
-                  {location ? '按直线距离推荐，下单前可补全门牌号' : '设置位置后即可查看附近商家并下单'}
+                  {location ? '按直线距离推荐，下单前可补充楼栋门牌' : '设置位置后即可查看校内商家并下单'}
                 </Text>
               </div>
             </div>
@@ -167,12 +166,12 @@ export default function Home() {
         <section className="recommend-section" ref={recommendRef}>
           <div className="section-head">
             <div>
-              <Title level={4}>{location ? '附近好店' : '热门好店'}</Title>
+              <Title level={4}>{location ? '附近好店' : '校内好店'}</Title>
               <Text type="secondary">
                 {keyword
                   ? `“${keyword}”的搜索结果`
                   : location
-                    ? `${location.city}附近 ${data?.radiusKm ?? 5} 公里内可配送的商家`
+                    ? `${location.campus} · ${location.spot} 附近可配送的商家`
                     : '设置位置后，距离和配送范围会更准确'}
               </Text>
             </div>
@@ -182,20 +181,6 @@ export default function Home() {
               </Button>
             )}
           </div>
-
-          {data?.isFallback && (
-            <Alert
-              className="fallback-alert"
-              type="info"
-              showIcon
-              message={`当前位置附近暂无可配送商家，先为你展示${data.fallbackCity ?? '最近城市'}的热门商家`}
-              action={
-                <Button size="small" onClick={() => setLocationOpen(true)}>
-                  重新定位
-                </Button>
-              }
-            />
-          )}
 
           {loading ? (
             <Row gutter={[20, 20]}>
@@ -227,7 +212,7 @@ export default function Home() {
                       <div className="shop-title">{store.name}</div>
                       {store.distanceKm != null && (
                         <span className="shop-distance distance-strong">
-                          {formatDistanceKm(store.distanceKm)}
+                          {formatDistanceKm(store.routeDistanceKm ?? store.distanceKm)}
                         </span>
                       )}
                     </div>
@@ -259,8 +244,11 @@ export default function Home() {
                         {store.minPrice ?? '--'}
                         <span className="price-unit">起</span>
                       </span>
-                      <span className="shop-time">{store.productCount} 件商品</span>
+                      <span className="shop-fee">
+                        起送 ¥{store.minOrderAmount} · 配送 ¥{store.deliveryFee}
+                      </span>
                     </div>
+                    <div className="shop-time">{store.productCount} 件商品</div>
                     <Text className="shop-address" type="secondary" ellipsis>
                       <EnvironmentOutlined /> {store.address}
                     </Text>

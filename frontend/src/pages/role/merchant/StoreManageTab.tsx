@@ -76,7 +76,7 @@ export default function StoreManageTab({ store, onUpdated }: StoreManageTabProps
         </Descriptions.Item>
         <Descriptions.Item label="联系人">{store.contactName}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{store.phone}</Descriptions.Item>
-        <Descriptions.Item label="所在城市">{store.city ?? '未知'}</Descriptions.Item>
+        <Descriptions.Item label="所在校园">{store.campus ?? '未知'}</Descriptions.Item>
         <Descriptions.Item label="店铺坐标">
           {store.latitude != null && store.longitude != null
             ? `${store.latitude}, ${store.longitude}`

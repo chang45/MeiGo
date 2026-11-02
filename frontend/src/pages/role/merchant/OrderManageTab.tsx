@@ -12,6 +12,7 @@ const STATUS_COLOR: Record<OrderStatus, string> = {
   ready: 'cyan',
   delivering: 'gold',
   completed: 'green',
+  cancelled: 'default',
 };
 
 const FILTERS: { label: string; value: OrderStatus | 'all' }[] = [
@@ -21,6 +22,7 @@ const FILTERS: { label: string; value: OrderStatus | 'all' }[] = [
   { label: '待取货', value: 'ready' },
   { label: '配送中', value: 'delivering' },
   { label: '已送达', value: 'completed' },
+  { label: '已取消', value: 'cancelled' },
 ];
 
 export default function OrderManageTab() {
@@ -105,7 +107,7 @@ export default function OrderManageTab() {
                   title={
                     <Space>
                       <span>订单 {order.orderNo}</span>
-                      <Tag color="geekblue">{order.city ?? '未知'}</Tag>
+                      <Tag color="geekblue">{order.campus ?? '未知'}</Tag>
                       <Tag color={STATUS_COLOR[order.status]}>{ORDER_STATUS_LABELS[order.status]}</Tag>
                     </Space>
                   }

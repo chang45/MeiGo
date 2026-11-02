@@ -9,6 +9,7 @@ const STATUS_COLOR: Record<OrderStatus, string> = {
   ready: 'cyan',
   delivering: 'gold',
   completed: 'green',
+  cancelled: 'default',
 };
 
 interface RiderOrderListProps {
@@ -30,7 +31,7 @@ export default function RiderOrderList({ orders, loading, emptyText, renderActio
             title={
               <Space>
                 <span>{order.merchantName}</span>
-                <Tag color="geekblue">{order.city ?? '未知'}</Tag>
+                <Tag color="geekblue">{order.campus ?? '未知'}</Tag>
                 <Tag color={STATUS_COLOR[order.status]}>{ORDER_STATUS_LABELS[order.status]}</Tag>
               </Space>
             }

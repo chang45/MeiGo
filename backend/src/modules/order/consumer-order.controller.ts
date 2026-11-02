@@ -48,4 +48,11 @@ export class ConsumerOrderController {
   detail(@CurrentUser() user: JwtPayload, @Param('id', ParseIntPipe) id: number): Promise<OrderResponseDto> {
     return this.orderService.findConsumerOrder(user.sub, id);
   }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: '取消待接单订单' })
+  @ApiEnvelopeCreated(OrderResponseDto)
+  cancel(@CurrentUser() user: JwtPayload, @Param('id', ParseIntPipe) id: number): Promise<OrderResponseDto> {
+    return this.orderService.cancelConsumerOrder(user.sub, id);
+  }
 }

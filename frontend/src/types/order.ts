@@ -1,15 +1,16 @@
-export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed';
+export type OrderStatus = 'pending' | 'accepted' | 'ready' | 'delivering' | 'completed' | 'cancelled';
 
 export interface Order {
   id: number;
   orderNo: string;
+  merchantId: number | null;
   merchantName: string;
   customerName: string;
   customerPhone: string;
   deliveryAddress: string;
   deliveryLatitude: number | null;
   deliveryLongitude: number | null;
-  city: string | null;
+  campus: string | null;
   merchantToCustomerDistanceKm: number | null;
   riderToCustomerDistanceKm: number | null;
   riderToMerchantDistanceKm: number | null;
@@ -18,6 +19,10 @@ export interface Order {
   acceptedAt: string | null;
   deliveredAt: string | null;
   amount?: number;
+  subtotal?: number;
+  deliveryFee?: number;
+  routeDistanceKm?: number | null;
+  etaMinutes?: number | null;
   items?: OrderItem[];
 }
 
@@ -35,4 +40,5 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   ready: '待骑手取货',
   delivering: '配送中',
   completed: '已送达',
+  cancelled: '已取消',
 };

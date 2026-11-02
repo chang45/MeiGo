@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import LocationModal from './LocationModal';
 import { ROLE_HOME, ROLE_LABELS } from '../types/auth';
 import { useAuthStore } from '../store/auth';
-import { useLocationStore } from '../store/location';
+import { useActiveLocation } from '../store/location';
 
 const searchOptions = ['全部', '外卖', '到店美食', '超市便利', '果蔬生鲜', '买药'].map((value) => ({
   value,
@@ -25,7 +25,7 @@ export default function Header() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const location = useLocationStore((state) => state.location);
+  const { location } = useActiveLocation();
   const [keyword, setKeyword] = useState('');
   const [category, setCategory] = useState('全部');
   const [locationOpen, setLocationOpen] = useState(false);
@@ -74,10 +74,10 @@ export default function Header() {
           <EnvironmentOutlined />
           <span className="location-copy">
             <span className="location-city">
-              {location?.city ?? '设置收货位置'}
+              {location?.spot ?? '设置收货位置'}
               <DownOutlined className="city-arrow" />
             </span>
-            {location && <span className="location-address">{location.address}</span>}
+            {location && <span className="location-address">{location.campus}</span>}
           </span>
         </button>
 
