@@ -1,4 +1,12 @@
-import { ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -6,9 +14,13 @@ import { Repository } from 'typeorm';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ReviewRiderDto } from './dto/review-rider.dto';
+import { UpdateAddressDto } from './dto/update-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UserResponseDto } from './dto/user-response.dto';
-import { User } from './entities/user.entity';
+import { User, UserStatus } from './entities/user.entity';
+
+const ALLOWED_USER_STATUS: UserStatus[] = ['pending', 'approved', 'rejected'];
 
 /**
  * 认证应用服务：注册、登录与当前用户查询。
@@ -22,7 +34,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  /** 注册账号，注册成功后直接发放 token（视为已登录）。 */
+  /** 注册账号；骑手需要管理员审核，审核通过前不发放 token。 */
   async register(dto: RegisterDto): Promise<AuthResponseDto> {
     const existing = await this.userRepository.findOne({ where: { username: dto.username } });
     if (existing) {
@@ -35,9 +47,13 @@ export class AuthService {
       passwordHash,
       nickname: dto.nickname?.trim() || dto.username,
       role: dto.role,
+      status: dto.role === 'rider' ? 'pending' : 'approved',
     });
     const saved = await this.userRepository.save(user);
-    this.logger.log(`新用户注册：${saved.username}（${saved.role}）`);
+    this.logger.log(`新用户注册：${saved.username}（${saved.role}，${saved.status}）`);
+    if (saved.status !== 'approved') {
+      return { user: UserResponseDto.from(saved), token: null };
+    }
     return this.buildAuthResponse(saved);
   }
 
@@ -51,6 +67,14 @@ export class AuthService {
     if (!matched) {
       throw new UnauthorizedException('用户名或密码错误');
     }
+    if (user.status === 'pending') {
+      throw new ForbiddenException('骑手账号正在审核中，请等待管理员审核');
+    }
+    if (user.status === 'rejected') {
+      throw new ForbiddenException(
+        user.rejectReason ? `骑手账号审核未通过：${user.rejectReason}` : '骑手账号审核未通过',
+      );
+    }
     return this.buildAuthResponse(user);
   }
 
@@ -63,7 +87,7 @@ export class AuthService {
     return UserResponseDto.from(user);
   }
 
-  /** 更新消费者昵称、联系电话和收货位置。 */
+  /** 更新当前用户昵称和联系电话。 */
   async updateProfile(userId: number, dto: UpdateProfileDto): Promise<UserResponseDto> {
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
@@ -72,11 +96,48 @@ export class AuthService {
     if (dto.nickname !== undefined) {
       user.nickname = dto.nickname.trim() || user.username;
     }
-    if (dto.phone !== undefined) user.phone = dto.phone;
+    if (dto.phone !== undefined) user.phone = dto.phone.trim() || null;
+    const saved = await this.userRepository.save(user);
+    return UserResponseDto.from(saved);
+  }
+
+  /** 更新消费者收货位置。 */
+  async updateAddress(userId: number, dto: UpdateAddressDto): Promise<UserResponseDto> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('用户不存在或登录已失效');
+    }
     if (dto.address !== undefined) user.address = dto.address.trim() || null;
     if (dto.latitude !== undefined) user.latitude = dto.latitude;
     if (dto.longitude !== undefined) user.longitude = dto.longitude;
     const saved = await this.userRepository.save(user);
+    return UserResponseDto.from(saved);
+  }
+
+  /** 按状态查询骑手账号列表（平台管理员审核用）。 */
+  async listRiders(status?: string): Promise<UserResponseDto[]> {
+    const normalized = status as UserStatus | undefined;
+    if (normalized && !ALLOWED_USER_STATUS.includes(normalized)) {
+      throw new BadRequestException('status 只能是 pending、approved 或 rejected');
+    }
+    const users = await this.userRepository.find({
+      where: normalized ? { role: 'rider', status: normalized } : { role: 'rider' },
+      order: { createTime: 'DESC' },
+    });
+    return users.map(UserResponseDto.from);
+  }
+
+  /** 审核骑手账号：通过或驳回。 */
+  async reviewRider(id: number, dto: ReviewRiderDto): Promise<UserResponseDto> {
+    const user = await this.userRepository.findOne({ where: { id, role: 'rider' } });
+    if (!user) {
+      throw new NotFoundException('骑手账号不存在');
+    }
+    user.status = dto.approve ? 'approved' : 'rejected';
+    user.reviewedAt = new Date();
+    user.rejectReason = dto.approve ? null : dto.reason?.trim() || null;
+    const saved = await this.userRepository.save(user);
+    this.logger.log(`审核骑手 ${saved.username} -> ${saved.status}`);
     return UserResponseDto.from(saved);
   }
 

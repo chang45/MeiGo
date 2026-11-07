@@ -8,6 +8,6 @@ export class AuthResponseDto {
   @ApiProperty({ type: UserResponseDto })
   user!: UserResponseDto;
 
-  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiJ9...' })
-  token!: string;
+  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiJ9...', nullable: true })
+  token!: string | null;
 }

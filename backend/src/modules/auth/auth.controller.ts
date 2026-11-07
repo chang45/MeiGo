@@ -7,6 +7,7 @@ import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UserResponseDto } from './dto/user-response.dto';
+import { UpdateAddressDto } from './dto/update-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { JwtAuthGuard, JwtPayload } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
@@ -44,15 +45,27 @@ export class AuthController {
   }
 
   @Patch('me')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('consumer')
+  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: '更新消费者资料与收货位置' })
+  @ApiOperation({ summary: '更新当前用户资料（昵称、联系电话）' })
   @ApiEnvelopeOk(UserResponseDto)
   updateProfile(
     @CurrentUser() payload: JwtPayload,
     @Body() dto: UpdateProfileDto,
   ): Promise<UserResponseDto> {
     return this.authService.updateProfile(payload.sub, dto);
+  }
+
+  @Patch('me/address')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('consumer')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '更新消费者收货位置' })
+  @ApiEnvelopeOk(UserResponseDto)
+  updateAddress(
+    @CurrentUser() payload: JwtPayload,
+    @Body() dto: UpdateAddressDto,
+  ): Promise<UserResponseDto> {
+    return this.authService.updateAddress(payload.sub, dto);
   }
 }

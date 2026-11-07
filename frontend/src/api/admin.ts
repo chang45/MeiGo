@@ -1,5 +1,5 @@
 import http, { type ApiEnvelope, unwrap } from './http';
-import type { Category, Merchant, MerchantStatus, StatisticsOverview } from '../types/admin';
+import type { Category, Merchant, MerchantStatus, Rider, RiderStatus, StatisticsOverview } from '../types/admin';
 
 export { errorMessage } from './http';
 
@@ -15,6 +15,16 @@ export function fetchMerchants(status?: MerchantStatus): Promise<Merchant[]> {
 
 export function reviewMerchant(id: number, body: { approve: boolean; reason?: string }): Promise<Merchant> {
   return http.post<ApiEnvelope<Merchant>>(`/admin/merchants/${id}/review`, body).then(unwrap);
+}
+
+export function fetchRiders(status?: RiderStatus): Promise<Rider[]> {
+  return http
+    .get<ApiEnvelope<Rider[]>>('/admin/riders', status ? { params: { status } } : undefined)
+    .then(unwrap);
+}
+
+export function reviewRider(id: number, body: { approve: boolean; reason?: string }): Promise<Rider> {
+  return http.post<ApiEnvelope<Rider>>(`/admin/riders/${id}/review`, body).then(unwrap);
 }
 
 export function fetchCategories(): Promise<Category[]> {

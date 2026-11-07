@@ -2,11 +2,15 @@ export type Role = 'consumer' | 'merchant' | 'rider' | 'admin';
 
 export type SelfRegisterRole = Exclude<Role, 'admin'>;
 
+export type UserStatus = 'pending' | 'approved' | 'rejected';
+
 export interface User {
   id: number;
   username: string;
   nickname: string;
   role: Role;
+  status?: UserStatus;
+  rejectReason?: string | null;
   phone?: string | null;
   address?: string | null;
   latitude?: number | null;
@@ -31,7 +35,7 @@ export interface RegisterInput {
 
 export interface AuthResult {
   user: User;
-  token: string;
+  token: string | null;
 }
 
 export const ROLE_LABELS: Record<Role, string> = {

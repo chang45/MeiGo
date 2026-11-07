@@ -8,6 +8,7 @@ import {
   CheckCircleOutlined,
   DollarOutlined,
   EnvironmentOutlined,
+  IdcardOutlined,
   InboxOutlined,
   LogoutOutlined,
   ShopOutlined,
@@ -27,16 +28,19 @@ const workspaceMenus: Record<Role, MenuProps['items']> = {
     { key: '/consumer', label: '个人中心', icon: <UserOutlined /> },
     { key: '/consumer/orders', label: '我的订单', icon: <ShoppingCartOutlined /> },
     { key: '/consumer/address', label: '收货地址', icon: <EnvironmentOutlined /> },
+    { key: '/consumer/profile', label: '个人资料', icon: <IdcardOutlined /> },
   ],
   merchant: [],
   rider: [
     { key: '/rider/available', label: '抢单大厅', icon: <InboxOutlined /> },
     { key: '/rider/delivering', label: '我的配送', icon: <CarOutlined /> },
     { key: '/rider/history', label: '配送记录', icon: <CheckCircleOutlined /> },
+    { key: '/rider/profile', label: '个人资料', icon: <IdcardOutlined /> },
   ],
   admin: [
     { key: '/admin', label: '数据看板' },
     { key: '/admin/merchants', label: '商家审核' },
+    { key: '/admin/riders', label: '骑手审核' },
     { key: '/admin/categories', label: '分类管理' },
     { key: '/admin/statistics', label: '平台统计' },
   ],
@@ -80,8 +84,12 @@ export default function ConsoleLayout() {
         { key: '/merchant/products', label: '商品管理', icon: <AppstoreOutlined /> },
         { key: '/merchant/orders', label: '订单处理', icon: <ShoppingCartOutlined /> },
         { key: '/merchant/revenue', label: '今日营收', icon: <DollarOutlined /> },
+        { key: '/merchant/profile', label: '个人资料', icon: <IdcardOutlined /> },
       ]
-    : [{ key: '/merchant', label: '工作台', icon: <UserOutlined /> }];
+    : [
+        { key: '/merchant', label: '工作台', icon: <UserOutlined /> },
+        { key: '/merchant/profile', label: '个人资料', icon: <IdcardOutlined /> },
+      ];
 
   const menuItems = user.role === 'merchant' ? merchantItems : workspaceMenus[user.role];
 

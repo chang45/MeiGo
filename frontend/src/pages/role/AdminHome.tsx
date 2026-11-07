@@ -50,6 +50,7 @@ export default function AdminHome() {
       <Card title="管理入口" className="workspace-card">
         <Row gutter={[12, 12]}>
           <Col><Button onClick={() => navigate('/admin/merchants')}>商家审核</Button></Col>
+          <Col><Button onClick={() => navigate('/admin/riders')}>骑手审核</Button></Col>
           <Col><Button onClick={() => navigate('/admin/categories')}>分类管理</Button></Col>
           <Col><Button onClick={() => navigate('/admin/statistics')}>平台统计</Button></Col>
         </Row>

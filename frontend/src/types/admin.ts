@@ -1,5 +1,19 @@
 export type MerchantStatus = 'pending' | 'approved' | 'rejected';
 
+export type RiderStatus = 'pending' | 'approved' | 'rejected';
+
+export interface Rider {
+  id: number;
+  username: string;
+  nickname: string;
+  role: 'rider';
+  phone: string | null;
+  status: RiderStatus;
+  rejectReason: string | null;
+  createTime: string;
+  updateTime: string;
+}
+
 export interface Category {
   id: number;
   name: string;

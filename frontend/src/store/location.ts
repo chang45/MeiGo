@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { updateProfile } from '../api/auth';
+import { updateAddress } from '../api/auth';
 import { useAuthStore } from './auth';
 import type { User } from '../types/auth';
 import { CAMPUS_NAME, CAMPUS_SPOTS, nearestSpot } from '../utils/geo';
@@ -93,7 +93,7 @@ export function useActiveLocation() {
       if (user.role !== 'consumer') {
         throw new Error('只有消费者账号需要设置收货位置');
       }
-      const updated = await updateProfile({
+      const updated = await updateAddress({
         address: fullAddress(saved),
         latitude: saved.latitude,
         longitude: saved.longitude,

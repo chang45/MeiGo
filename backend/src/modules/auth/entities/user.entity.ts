@@ -3,6 +3,8 @@ import { nullableFloatTransformer } from '../../../common/utils/geo';
 
 export type UserRole = 'consumer' | 'merchant' | 'rider' | 'admin';
 
+export type UserStatus = 'pending' | 'approved' | 'rejected';
+
 /**
  * 用户领域实体，与表 users 对应。
  */
@@ -22,6 +24,15 @@ export class User {
 
   @Column({ type: 'varchar', length: 20, default: 'consumer' })
   role!: UserRole;
+
+  @Column({ type: 'varchar', length: 20, default: 'approved' })
+  status!: UserStatus;
+
+  @Column({ name: 'reject_reason', type: 'varchar', length: 200, nullable: true })
+  rejectReason!: string | null;
+
+  @Column({ name: 'reviewed_at', type: 'timestamp', nullable: true })
+  reviewedAt!: Date | null;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
   phone!: string | null;

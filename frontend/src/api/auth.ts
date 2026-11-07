@@ -29,10 +29,16 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
 export async function updateProfile(input: {
   nickname?: string;
   phone?: string;
+}): Promise<User> {
+  const response = await http.patch<ApiEnvelope<User>>('/auth/me', input);
+  return unwrap(response);
+}
+
+export async function updateAddress(input: {
   address?: string;
   latitude?: number;
   longitude?: number;
 }): Promise<User> {
-  const response = await http.patch<ApiEnvelope<User>>('/auth/me', input);
+  const response = await http.patch<ApiEnvelope<User>>('/auth/me/address', input);
   return unwrap(response);
 }

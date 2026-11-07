@@ -27,7 +27,11 @@ export const useAuthStore = create<AuthState>()(
       },
       async register(input) {
         const result = await authApi.register(input);
-        set({ user: result.user, token: result.token });
+        if (result.token) {
+          set({ user: result.user, token: result.token });
+        } else {
+          set({ user: null, token: null });
+        }
         return result.user;
       },
       logout() {

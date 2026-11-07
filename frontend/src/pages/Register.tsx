@@ -22,6 +22,11 @@ export default function Register() {
         nickname: values.nickname,
         role: values.role,
       });
+      if (user.role === 'rider') {
+        message.success('骑手账号已提交，等待管理员审核后即可登录');
+        navigate('/login', { replace: true });
+        return;
+      }
       message.success('注册成功，欢迎加入 Meigo');
       navigate(ROLE_HOME[user.role], { replace: true });
     } catch (error) {
@@ -93,10 +98,10 @@ export default function Register() {
             </Radio.Group>
           </Form.Item>
           <Text type="secondary" className="role-tip">
-            平台管理员账号由平台分配，不开放公开注册。
+            骑手注册需管理员审核；平台管理员账号由平台分配，不开放公开注册。
           </Text>
           <Button type="primary" htmlType="submit" block size="large" loading={loading}>
-            注册并登录
+            注册
           </Button>
         </Form>
         <div className="auth-footer">

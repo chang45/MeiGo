@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Input, Select, Space, Typography, message } from 'antd';
 import { AimOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { updateProfile } from '../../api/auth';
+import { updateAddress } from '../../api/auth';
 import { useAuthStore } from '../../store/auth';
 import { fullAddress, useActiveLocation } from '../../store/location';
 import { CAMPUS_NAME, CAMPUS_SPOTS, nearestSpot } from '../../utils/geo';
@@ -9,14 +9,11 @@ import { CAMPUS_NAME, CAMPUS_SPOTS, nearestSpot } from '../../utils/geo';
 const { Title, Text } = Typography;
 
 interface AddressFormValues {
-  nickname: string;
-  phone: string;
   spot: string;
   detail: string;
 }
 
 export default function ConsumerAddressPage() {
-  const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const { location } = useActiveLocation();
   const [form] = Form.useForm<AddressFormValues>();
@@ -28,14 +25,12 @@ export default function ConsumerAddressPage() {
   useEffect(() => {
     const spot = location?.spot ?? '一号宿舍楼';
     form.setFieldsValue({
-      nickname: user?.nickname ?? '',
-      phone: user?.phone ?? '',
       spot,
       detail: location?.detail ?? '',
     });
     setCoords(location ? { latitude: location.latitude, longitude: location.longitude } : CAMPUS_SPOTS[spot]);
     setSource(location?.source ?? 'manual');
-  }, [form, location, user?.nickname, user?.phone]);
+  }, [form, location]);
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -73,15 +68,13 @@ export default function ConsumerAddressPage() {
         longitude: center.longitude,
         source,
       };
-      const updated = await updateProfile({
-        nickname: values.nickname,
-        phone: values.phone,
+      const updated = await updateAddress({
         address: fullAddress(next),
         latitude: center.latitude,
         longitude: center.longitude,
       });
       setUser(updated);
-      message.success('收货位置与联系方式已保存');
+      message.success('收货位置已保存');
     } catch (error) {
       message.error(error instanceof Error ? error.message : '保存失败');
     } finally {
@@ -99,22 +92,9 @@ export default function ConsumerAddressPage() {
         style={{ marginBottom: 20 }}
       />
       <Card className="workspace-card address-card">
-        <Title level={4}>收货信息</Title>
-        <Text type="secondary">保存后会自动同步到本机浏览器和你的账号。</Text>
+        <Title level={4}>收货位置</Title>
+        <Text type="secondary">保存后自动同步到你的账号，点餐时使用。</Text>
         <Form<AddressFormValues> form={form} layout="vertical" onFinish={save} className="address-form">
-          <Form.Item label="昵称" name="nickname" rules={[{ required: true, message: '请填写昵称' }]}>
-            <Input maxLength={20} />
-          </Form.Item>
-          <Form.Item
-            label="联系电话"
-            name="phone"
-            rules={[
-              { required: true, message: '请填写联系电话' },
-              { pattern: /^1\d{10}$/, message: '请输入正确的手机号' },
-            ]}
-          >
-            <Input maxLength={11} placeholder="配送员联系你时会使用" />
-          </Form.Item>
           <Form.Item label="学校">
             <Text strong>{CAMPUS_NAME}</Text>
           </Form.Item>
