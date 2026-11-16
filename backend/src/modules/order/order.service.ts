@@ -22,6 +22,15 @@ import { Order, OrderStatus } from './entities/order.entity';
 
 const MAX_RIDER_ORDER_DISTANCE_KM = 50;
 
+const ORDER_STATUSES: OrderStatus[] = [
+  'pending',
+  'accepted',
+  'ready',
+  'delivering',
+  'completed',
+  'cancelled',
+];
+
 /**
  * 订单应用服务：商家的接单/出餐与骑手的取货/送达。
  */
@@ -151,10 +160,14 @@ export class OrderService {
         if (!product) {
           throw new BadRequestException('订单中包含已下架商品，请重新选择');
         }
-        if (product.stock < item.quantity) {
+        // 条件更新保证并发下单时库存不会被扣成负数。
+        const [updated] = (await manager.query(
+          'UPDATE "product" SET "stock" = "stock" - $1 WHERE "id" = $2 AND "stock" >= $1 RETURNING "id"',
+          [item.quantity, product.id],
+        )) as [{ id: number }[], number];
+        if (updated.length === 0) {
           throw new BadRequestException(`${product.name} 库存不足，请减少数量`);
         }
-        product.stock -= item.quantity;
         amount += product.price * item.quantity;
         orderItems.push(
           manager.getRepository(OrderItem).create({
@@ -166,8 +179,6 @@ export class OrderService {
           }),
         );
       }
-      await manager.getRepository(Product).save(products);
-
       const subtotal = Math.round(amount * 100) / 100;
       if (subtotal < merchant.minOrderAmount) {
         throw new BadRequestException(
@@ -334,6 +345,9 @@ export class OrderService {
   async findStoreOrders(merchantId: number, status?: string): Promise<OrderResponseDto[]> {
     const where: FindOptionsWhere<Order> = { merchantId };
     if (status) {
+      if (!ORDER_STATUSES.includes(status as OrderStatus)) {
+        throw new BadRequestException('订单状态不合法');
+      }
       where.status = status as OrderStatus;
     }
     const orders = await this.orderRepository.find({

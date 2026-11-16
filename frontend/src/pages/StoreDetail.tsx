@@ -122,6 +122,10 @@ export default function StoreDetailPage() {
       message.warning('请先选择商品');
       return;
     }
+    if (!detail?.store.isOpen) {
+      message.warning('门店休息中，暂不接单');
+      return;
+    }
     if (!location) {
       message.warning('请先设置收货位置，再提交订单');
       setLocationOpen(true);
@@ -132,6 +136,10 @@ export default function StoreDetailPage() {
 
   const submitOrder = async ({ phone }: { phone: string }) => {
     if (!detail || !location) {
+      return;
+    }
+    if (!detail.store.isOpen) {
+      message.warning('门店休息中，暂不接单');
       return;
     }
     if (!user) {

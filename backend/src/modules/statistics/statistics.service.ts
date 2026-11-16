@@ -42,6 +42,16 @@ export class StatisticsService {
       )) as CountRow[])[0].count,
     );
 
+    const riderRows = (await this.dataSource.query(
+      "SELECT status, COUNT(*) AS count FROM users WHERE role = 'rider' GROUP BY status",
+    )) as MerchantCountRow[];
+    const ridersByStatus: Record<string, number> = { pending: 0, approved: 0, rejected: 0 };
+    for (const row of riderRows) {
+      if (row.status in ridersByStatus) {
+        ridersByStatus[row.status] = Number(row.count);
+      }
+    }
+
     this.logger.log('平台统计概览已生成');
     return {
       totalMerchants: byStatus.pending + byStatus.approved + byStatus.rejected,
@@ -50,6 +60,9 @@ export class StatisticsService {
       rejectedMerchants: byStatus.rejected,
       totalCategories,
       enabledCategories,
+      totalRiders:
+        ridersByStatus.pending + ridersByStatus.approved + ridersByStatus.rejected,
+      pendingRiders: ridersByStatus.pending,
     };
   }
 }

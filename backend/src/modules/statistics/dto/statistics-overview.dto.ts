@@ -21,4 +21,10 @@ export class StatisticsOverviewDto {
 
   @ApiProperty({ description: '启用中的分类数' })
   enabledCategories!: number;
+
+  @ApiProperty({ description: '骑手账号总数' })
+  totalRiders!: number;
+
+  @ApiProperty({ description: '待审核骑手数' })
+  pendingRiders!: number;
 }

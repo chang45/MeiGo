@@ -76,6 +76,7 @@ export default function AppRouter() {
           <Route path="riders" element={<RiderReview />} />
           <Route path="categories" element={<CategoryManage />} />
           <Route path="statistics" element={<PlatformStats />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
 

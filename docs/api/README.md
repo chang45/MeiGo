@@ -156,6 +156,9 @@ Authorization: Bearer <token>
 | POST | `/api/auth/register` | 无需登录 | 注册消费者、商家或骑手 |
 | POST | `/api/auth/login` | 无需登录 | 登录并获取 Token |
 | GET | `/api/auth/me` | 已登录 | 获取当前用户 |
+| PATCH | `/api/auth/me` | 已登录 | 修改自己的昵称和手机号 |
+| PATCH | `/api/auth/me/address` | consumer | 修改收货位置 |
+| GET | `/api/categories` | 无需登录 | 查询启用中的门店分类 |
 | POST | `/api/merchants/apply` | merchant | 提交店铺入驻申请 |
 | GET | `/api/merchants/me` | merchant | 查询自己的店铺 |
 | PATCH | `/api/merchants/me` | merchant | 修改店铺资料或营业状态 |
@@ -172,13 +175,15 @@ Authorization: Bearer <token>
 | GET | `/api/rider/orders/history` | rider | 查询历史配送记录 |
 | POST | `/api/rider/orders/{id}/accept` | rider | 骑手取货并开始配送 |
 | POST | `/api/rider/orders/{id}/deliver` | rider | 确认送达 |
-| GET | `/api/admin/merchants` | 见安全说明 | 查询商家列表 |
-| POST | `/api/admin/merchants/{id}/review` | 见安全说明 | 审核商家 |
-| GET | `/api/admin/statistics/overview` | 见安全说明 | 平台统计概览 |
-| POST | `/api/admin/categories` | 见安全说明 | 创建分类 |
-| GET | `/api/admin/categories` | 见安全说明 | 查询分类 |
-| PATCH | `/api/admin/categories/{id}` | 见安全说明 | 修改分类 |
-| DELETE | `/api/admin/categories/{id}` | 见安全说明 | 删除分类 |
+| GET | `/api/admin/merchants` | admin | 查询商家列表 |
+| POST | `/api/admin/merchants/{id}/review` | admin | 审核商家 |
+| GET | `/api/admin/riders` | admin | 查询骑手列表 |
+| POST | `/api/admin/riders/{id}/review` | admin | 审核骑手 |
+| GET | `/api/admin/statistics/overview` | admin | 平台统计概览 |
+| POST | `/api/admin/categories` | admin | 创建分类 |
+| GET | `/api/admin/categories` | admin | 查询分类 |
+| PATCH | `/api/admin/categories/{id}` | admin | 修改分类 |
+| DELETE | `/api/admin/categories/{id}` | admin | 删除分类 |
 
 商家商品、订单和营收接口要求商家角色且店铺状态为 `approved`。未完成入驻或审核未通过时，接口会返回 `403`。
 
@@ -559,7 +564,9 @@ GET /api/admin/merchants?status=pending
     "approvedMerchants": 2,
     "rejectedMerchants": 0,
     "totalCategories": 8,
-    "enabledCategories": 8
+    "enabledCategories": 8,
+    "totalRiders": 3,
+    "pendingRiders": 1
   }
 }
 ```
@@ -642,6 +649,16 @@ GET /api/admin/merchants?status=pending
 ```
 
 分类不存在返回 `404`。
+
+### 7.5 骑手审核
+
+`GET /api/admin/riders`
+
+需要 `admin` 角色。可选查询参数 `status`：`pending` / `approved` / `rejected`，不传时返回全部骑手。返回字段与 User 一致。
+
+审核接口：`POST /api/admin/riders/{id}/review`，请求体为 `{ "approve": true }` 或 `{ "approve": false, "reason": "资料不完整" }`。
+
+骑手注册后状态为 `pending`，审核通过前登录返回 `403` 且不发放 Token；驳回原因会在骑手登录时提示。
 
 ## 8. 商家商品接口
 
@@ -1021,6 +1038,6 @@ curl -X POST http://localhost:3000/api/rider/orders/8/deliver \
 - 商家坐标需要在入驻申请或店铺资料中填写；系统尚未接入地址转经纬度的地图服务。
 - 骑手坐标存储在用户表的经纬度字段中；当前接口文档没有单独提供“更新骑手位置”的接口。
 - 距离是球面直线距离，不是地图规划的骑行路线，也没有配送时长和配送费计算。
-- 当前代码中的 `/api/admin/merchants`、`/api/admin/statistics`、`/api/admin/categories` 路由没有接入 `JwtAuthGuard` 和 `RolesGuard`，调用时不会校验管理员身份。正式部署前应补充管理员鉴权。
+- `/api/admin/merchants`、`/api/admin/riders`、`/api/admin/statistics`、`/api/admin/categories` 均已接入 `JwtAuthGuard` 和 `RolesGuard`，只允许 `admin` 角色访问。
 - 商家商品、订单和营收接口会校验商家角色及店铺审核状态；骑手接口会校验骑手角色。
 - 仓库中的 [openapi.yaml](./openapi.yaml) 由 NestJS Swagger 模块生成，接口变更后可运行 `npm run docs:openapi` 同步更新。

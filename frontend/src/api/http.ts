@@ -24,6 +24,20 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const url = error.config?.url ?? '';
+      if (!url.startsWith('/auth/login') && !url.startsWith('/auth/register')) {
+        localStorage.removeItem('meigo-auth');
+        window.dispatchEvent(new Event('meigo:unauthorized'));
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
 export function unwrap<T>(response: { data: ApiEnvelope<T> }): T {
   return response.data.data;
 }
@@ -33,6 +47,9 @@ export function errorMessage(error: unknown): string {
     const payload = error.response?.data as ApiEnvelope<unknown> | undefined;
     if (payload?.message) {
       return Array.isArray(payload.message) ? payload.message.join('，') : String(payload.message);
+    }
+    if (!error.response) {
+      return '无法连接服务器，请确认后端服务已启动';
     }
     return error.message;
   }

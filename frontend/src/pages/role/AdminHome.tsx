@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Col, Row, Statistic, Typography, message } from 'antd';
-import { AppstoreOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { AppstoreOutlined, CarOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage, fetchStatistics } from '../../api/admin';
 import type { StatisticsOverview } from '../../types/admin';
@@ -44,6 +44,11 @@ export default function AdminHome() {
         <Col xs={24} sm={12} md={8}>
           <Card loading={loading}>
             <Statistic title="分类总数" value={data?.totalCategories ?? 0} prefix={<AppstoreOutlined />} />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={8}>
+          <Card loading={loading} hoverable onClick={() => navigate('/admin/riders')}>
+            <Statistic title="待审核骑手" value={data?.pendingRiders ?? 0} prefix={<CarOutlined />} />
           </Card>
         </Col>
       </Row>

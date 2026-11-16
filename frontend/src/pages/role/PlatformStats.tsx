@@ -32,6 +32,8 @@ export default function PlatformStats() {
         <Col xs={24} sm={12} md={6}><Card loading={loading}><Statistic title="待审核商家" value={data?.pendingMerchants ?? 0} /></Card></Col>
         <Col xs={24} sm={12} md={6}><Card loading={loading}><Statistic title="已通过商家" value={data?.approvedMerchants ?? 0} /></Card></Col>
         <Col xs={24} sm={12} md={6}><Card loading={loading}><Statistic title="分类总数" value={data?.totalCategories ?? 0} /></Card></Col>
+        <Col xs={24} sm={12} md={6}><Card loading={loading}><Statistic title="骑手总数" value={data?.totalRiders ?? 0} /></Card></Col>
+        <Col xs={24} sm={12} md={6}><Card loading={loading}><Statistic title="待审核骑手" value={data?.pendingRiders ?? 0} /></Card></Col>
       </Row>
       <Card title="商家审核进度" className="workspace-card">
         <Progress percent={approvedPercent} status={approvedPercent === 100 ? 'success' : 'active'} />

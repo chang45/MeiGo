@@ -52,12 +52,15 @@ export default function ConsumerOrderDetailPage() {
   const { location } = useActiveLocation();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      setFailed(false);
       setOrder(await fetchOrderDetail(Number(id)));
     } catch (error) {
+      setFailed(true);
       message.error(errorMessage(error));
     } finally {
       setLoading(false);
@@ -94,8 +97,22 @@ export default function ConsumerOrderDetailPage() {
     }
   };
 
-  if (loading || !order) {
+  if (loading) {
     return <Spin style={{ display: 'block', marginTop: 48 }} />;
+  }
+
+  if (failed || !order) {
+    return (
+      <Card className="workspace-card">
+        <Typography.Title level={4}>订单不存在或加载失败</Typography.Title>
+        <Space style={{ marginTop: 16 }}>
+          <Button onClick={() => void load()}>重新加载</Button>
+          <Button type="primary" onClick={() => navigate('/consumer/orders')}>
+            返回订单列表
+          </Button>
+        </Space>
+      </Card>
+    );
   }
 
   const eta =

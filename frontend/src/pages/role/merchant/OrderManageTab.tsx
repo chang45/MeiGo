@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Empty, List, Segmented, Space, Tag, Typography, message } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import { confirmMerchantOrder, errorMessage, fetchStoreOrders, markOrderReady } from '../../../api/merchant';
 import { ORDER_STATUS_LABELS, type Order, type OrderStatus } from '../../../types/order';
 import { formatDistanceKm } from '../../../utils/distance';
@@ -30,19 +31,27 @@ export default function OrderManageTab() {
   const [filter, setFilter] = useState<OrderStatus | 'all'>('all');
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+    }
     try {
       setOrders(await fetchStoreOrders(filter === 'all' ? undefined : filter));
     } catch (error) {
-      message.error(errorMessage(error));
+      if (!silent) {
+        message.error(errorMessage(error));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, [filter]);
 
   useEffect(() => {
     void load();
+    const timer = window.setInterval(() => void load(true), 10000);
+    return () => window.clearInterval(timer);
   }, [load]);
 
   const confirm = async (id: number) => {
@@ -67,6 +76,12 @@ export default function OrderManageTab() {
 
   return (
     <>
+      <Space style={{ marginBottom: 16 }}>
+        <Button icon={<ReloadOutlined />} onClick={() => void load()}>
+          刷新
+        </Button>
+        <Typography.Text type="secondary">每 10 秒自动刷新</Typography.Text>
+      </Space>
       <Segmented
         block
         style={{ marginBottom: 16 }}

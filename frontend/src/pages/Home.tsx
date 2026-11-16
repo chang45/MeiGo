@@ -25,6 +25,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import LocationModal from '../components/LocationModal';
 import UnifiedCard from '../components/UnifiedCard';
 import { errorMessage } from '../api/http';
+import { fetchStoreCategories, type StoreCategory } from '../api/category';
 import { fetchNearbyStores } from '../api/store';
 import { useActiveLocation } from '../store/location';
 import type { NearbyStores, StoreSummary } from '../types/store';
@@ -32,7 +33,7 @@ import { formatDistanceKm } from '../utils/distance';
 
 const { Title, Text } = Typography;
 
-const categories = [
+const DEFAULT_CATEGORIES = [
   { id: '全部', icon: <FireOutlined />, label: '全部' },
   { id: '外卖', icon: <ShopOutlined />, label: '外卖' },
   { id: '到店美食', icon: <CoffeeOutlined />, label: '到店美食' },
@@ -48,7 +49,35 @@ export default function Home() {
   const [data, setData] = useState<NearbyStores | null>(null);
   const [loading, setLoading] = useState(true);
   const [locationOpen, setLocationOpen] = useState(false);
+  const [remoteCategories, setRemoteCategories] = useState<StoreCategory[] | null>(null);
   const recommendRef = useRef<HTMLElement>(null);
+
+  const categories = remoteCategories
+    ? [
+        { id: '全部', icon: <FireOutlined />, label: '全部' },
+        ...remoteCategories.map((item) => ({
+          id: item.name,
+          icon: <span>{item.icon ?? '🏷️'}</span>,
+          label: item.name,
+        })),
+      ]
+    : DEFAULT_CATEGORIES;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchStoreCategories()
+      .then((items) => {
+        if (!cancelled) {
+          setRemoteCategories(items);
+        }
+      })
+      .catch(() => {
+        // 分类接口不可用时保留内置分类，页面仍可浏览门店。
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const category = searchParams.get('category') ?? '全部';
   const keyword = searchParams.get('keyword') ?? '';

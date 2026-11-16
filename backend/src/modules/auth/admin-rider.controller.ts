@@ -1,14 +1,20 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
 import { AuthService } from './auth.service';
+import { Roles } from './decorators/roles.decorator';
 import { ReviewRiderDto } from './dto/review-rider.dto';
 import { UserResponseDto } from './dto/user-response.dto';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
 
 /**
  * 骑手审核接入层（平台管理员）。
  */
 @ApiTags('骑手审核')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
 @Controller('admin/riders')
 export class AdminRiderController {
   constructor(private readonly authService: AuthService) {}

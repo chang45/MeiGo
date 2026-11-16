@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Space, Typography, message } from 'antd';
-import { CarOutlined } from '@ant-design/icons';
+import { CarOutlined, ReloadOutlined } from '@ant-design/icons';
 import { deliverOrder, errorMessage, fetchMyDeliveries } from '../../../api/rider';
 import type { Order } from '../../../types/order';
 import RiderOrderList from './RiderOrderList';
@@ -11,19 +11,27 @@ export default function RiderDeliveringPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+    }
     try {
       setOrders(await fetchMyDeliveries());
     } catch (error) {
-      message.error(errorMessage(error));
+      if (!silent) {
+        message.error(errorMessage(error));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     void load();
+    const timer = window.setInterval(() => void load(true), 10000);
+    return () => window.clearInterval(timer);
   }, [load]);
 
   const deliver = async (id: number) => {
@@ -38,7 +46,14 @@ export default function RiderDeliveringPage() {
 
   return (
     <>
-      <Paragraph type="secondary">你已抢到的订单，送达后点击确认完成。</Paragraph>
+      <Space style={{ marginBottom: 16 }}>
+        <Button icon={<ReloadOutlined />} onClick={() => void load()}>
+          刷新
+        </Button>
+        <Paragraph type="secondary" style={{ margin: 0 }}>
+          你已抢到的订单，送达后点击确认完成；列表每 10 秒自动刷新。
+        </Paragraph>
+      </Space>
       <Card title={<Space><CarOutlined />我的配送</Space>} className="workspace-card">
         <RiderOrderList
           orders={orders}

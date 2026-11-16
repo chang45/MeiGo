@@ -6,10 +6,10 @@
 
 目前已实现的功能模块：
 
-- 用户认证与权限：注册（消费者 / 商家 / 骑手）、登录、JWT 鉴权、基于角色的访问控制（RBAC）
+- 用户认证与权限：注册（消费者 / 商家 / 骑手，骑手需管理员审核）、登录、JWT 鉴权、基于角色的访问控制（RBAC）
 - 商家店铺：入驻申请、平台审核、店铺资料管理、营业状态、商品管理、订单处理，一个商家只能注册一个店铺
 - 骑手配送：待取货订单、取货配送、确认送达，完整的订单状态流转
-- 平台管理：商家审核、分类管理、平台数据统计
+- 平台管理：商家审核、骑手审核、分类管理、平台数据统计
 
 ## 技术栈
 
@@ -118,12 +118,15 @@ npm run dev
 
 ### 认证（无需登录）
 
-- POST /api/auth/register：注册，role 可选 consumer / merchant / rider
-- POST /api/auth/login：登录，返回 JWT
+- POST /api/auth/register：注册，role 可选 consumer / merchant / rider；骑手注册后进入待审核状态
+- POST /api/auth/login：登录，返回 JWT；骑手待审核或已驳回时不能登录
 
 ### 认证（需要登录）
 
 - GET /api/auth/me：获取当前登录用户
+- PATCH /api/auth/me：修改当前用户的昵称和手机号（所有已登录角色）
+- PATCH /api/auth/me/address：修改消费者收货位置
+- GET /api/categories：查询启用中的门店分类（无需登录）
 
 ### 商家（需要 merchant 角色）
 
@@ -144,10 +147,11 @@ npm run dev
 - POST /api/rider/orders/:id/accept：取货并开始配送（ready → delivering）
 - POST /api/rider/orders/:id/deliver：确认送达（delivering → completed）
 
-### 平台管理（接口已提供，鉴权可按需补充）
+### 平台管理（需要 admin 角色）
 
 - GET /api/admin/statistics/overview：平台统计概览
 - GET /api/admin/merchants：商家列表，POST /api/admin/merchants/:id/review：审核
+- GET /api/admin/riders：骑手列表，POST /api/admin/riders/:id/review：审核骑手
 - 分类增删改查：/api/admin/categories
 
 除登录注册外，需要鉴权的接口在请求头带上 `Authorization: Bearer <token>`。
@@ -166,6 +170,8 @@ pending(待商家接单) → accepted(备餐中) → ready(待骑手取货) → 
 - 骑手送达：delivering → completed
 
 取货接口使用条件更新，同一订单只会被一名骑手领取，避免重复接单。
+
+下单扣库存使用带库存条件的原子更新，并发下单不会把库存扣成负数。
 
 ## 一个商家只能一个店铺
 

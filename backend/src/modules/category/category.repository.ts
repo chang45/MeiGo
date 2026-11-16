@@ -22,6 +22,10 @@ export class CategoryRepository {
     return this.repo.find({ order: { sort: 'ASC', id: 'ASC' } });
   }
 
+  findEnabled(): Promise<Category[]> {
+    return this.repo.find({ where: { enabled: true }, order: { sort: 'ASC', id: 'ASC' } });
+  }
+
   findOne(id: number): Promise<Category | null> {
     return this.repo.findOneBy({ id });
   }

@@ -62,6 +62,8 @@ export interface StatisticsOverview {
   rejectedMerchants: number;
   totalCategories: number;
   enabledCategories: number;
+  totalRiders: number;
+  pendingRiders: number;
 }
 
 export interface RevenueOverview {

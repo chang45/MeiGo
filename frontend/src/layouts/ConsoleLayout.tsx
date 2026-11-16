@@ -43,6 +43,7 @@ const workspaceMenus: Record<Role, MenuProps['items']> = {
     { key: '/admin/riders', label: '骑手审核' },
     { key: '/admin/categories', label: '分类管理' },
     { key: '/admin/statistics', label: '平台统计' },
+    { key: '/admin/profile', label: '个人资料' },
   ],
 };
 

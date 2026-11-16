@@ -37,6 +37,12 @@ export class CategoryService {
     return entities.map(CategoryResponseDto.from);
   }
 
+  /** 查询启用中的分类，供消费者端展示。 */
+  async findEnabled(): Promise<CategoryResponseDto[]> {
+    const entities = await this.categoryRepository.findEnabled();
+    return entities.map(CategoryResponseDto.from);
+  }
+
   /** 更新分类信息。 */
   async update(id: number, dto: UpdateCategoryDto): Promise<CategoryResponseDto> {
     return this.dataSource.transaction(async (manager) => {

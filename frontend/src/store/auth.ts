@@ -44,3 +44,10 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+// 登录过期时由请求层广播，这里统一清理本地登录状态。
+if (typeof window !== 'undefined') {
+  window.addEventListener('meigo:unauthorized', () => {
+    useAuthStore.setState({ user: null, token: null });
+  });
+}

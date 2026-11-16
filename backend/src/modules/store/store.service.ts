@@ -24,9 +24,8 @@ export class StoreService {
   /** 查询校园周边门店；没有定位时按评分展示。 */
   async findNearby(query: NearbyStoresQueryDto): Promise<NearbyStoresDto> {
     const approved = await this.merchantService.findAll('approved');
-    let stores = approved.filter(
-      (store) => store.isOpen && store.latitude != null && store.longitude != null,
-    );
+    // 未定位时仍展示所有营业门店；有定位时按距离筛选。
+    let stores = approved.filter((store) => store.isOpen);
 
     if (query.category) {
       stores = stores.filter((store) => store.category === query.category);

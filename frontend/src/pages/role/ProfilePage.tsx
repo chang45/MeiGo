@@ -27,7 +27,7 @@ export default function ProfilePage() {
     try {
       const updated = await updateProfile({
         nickname: values.nickname,
-        phone: values.phone.trim(),
+        phone: (values.phone ?? '').trim(),
       });
       setUser(updated);
       message.success('个人资料已保存');
@@ -39,7 +39,7 @@ export default function ProfilePage() {
   return (
     <Card className="workspace-card" style={{ maxWidth: 560 }}>
       <Title level={4}>个人资料</Title>
-      <Text type="secondary">联系电话会用于订单联系，修改后立即生效。</Text>
+      <Text type="secondary">联系电话会用于账号与订单联系，修改后立即生效。</Text>
       <Form<ProfileFormValues>
         form={form}
         layout="vertical"

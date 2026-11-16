@@ -13,16 +13,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = '服务器内部错误';
+    let message: string | string[] = '服务器内部错误';
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const res = exception.getResponse();
-      message = typeof res === 'string' ? res : (res as { message?: string }).message ?? exception.message;
+      message =
+        typeof res === 'string'
+          ? res
+          : (res as { message?: string | string[] }).message ?? exception.message;
     } else if (exception instanceof Error) {
       message = exception.message;
     }
 
-    this.logger.error(exception);
+    if (exception instanceof HttpException) {
+      this.logger.warn(`${status} ${Array.isArray(message) ? message.join('，') : message}`);
+    } else {
+      this.logger.error(exception);
+    }
     response.status(status).json({ code: status, message, data: null });
   }
 }

@@ -1,6 +1,9 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelopeCreated, ApiEnvelopeOk } from '../../common/decorators/api-envelope-response.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { MerchantResponseDto } from './dto/merchant-response.dto';
 import { ReviewMerchantDto } from './dto/review-merchant.dto';
 import { MerchantService } from './merchant.service';
@@ -9,6 +12,9 @@ import { MerchantService } from './merchant.service';
  * 商家审核接入层（平台管理员）。
  */
 @ApiTags('商家审核')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
 @Controller('admin/merchants')
 export class AdminMerchantController {
   constructor(private readonly merchantService: MerchantService) {}
