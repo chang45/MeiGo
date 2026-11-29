@@ -13,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Trim } from '../../../common/decorators/trim.decorator';
 
 /** 下单商品。 */
 export class CreateOrderItemDto {
@@ -37,6 +38,7 @@ export class CreateOrderDto {
 
   @ApiProperty({ required: false, example: '上海市杨浦区国定路 335 号' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(200)
   address?: string;
@@ -59,6 +61,7 @@ export class CreateOrderDto {
 
   @ApiProperty({ required: false, example: '13800000000' })
   @IsOptional()
+  @Trim()
   @Matches(/^1\d{10}$/, { message: '请输入正确的手机号' })
   phone?: string;
 

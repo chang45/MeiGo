@@ -1,5 +1,16 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { Trim } from '../../../common/decorators/trim.decorator';
 
 /**
  * 更新店铺信息的请求 DTO，所有字段均可选。
@@ -7,6 +18,7 @@ import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, 
 export class UpdateMerchantDto {
   @ApiPropertyOptional({ description: '店铺名称' })
   @IsOptional()
+  @Trim()
   @IsString()
   @IsNotEmpty({ message: '店铺名称不能为空' })
   @MaxLength(100, { message: '店铺名称不能超过 100 个字符' })
@@ -14,6 +26,7 @@ export class UpdateMerchantDto {
 
   @ApiPropertyOptional({ description: '联系人' })
   @IsOptional()
+  @Trim()
   @IsString()
   @IsNotEmpty({ message: '联系人不能为空' })
   @MaxLength(50, { message: '联系人不能超过 50 个字符' })
@@ -21,13 +34,16 @@ export class UpdateMerchantDto {
 
   @ApiPropertyOptional({ description: '联系电话' })
   @IsOptional()
+  @Trim()
   @IsString()
   @IsNotEmpty({ message: '联系电话不能为空' })
   @MaxLength(20, { message: '联系电话不能超过 20 个字符' })
+  @Matches(/^1\d{10}$/, { message: '请输入正确的手机号' })
   phone?: string;
 
   @ApiPropertyOptional({ description: '店铺地址' })
   @IsOptional()
+  @Trim()
   @IsString()
   @IsNotEmpty({ message: '店铺地址不能为空' })
   @MaxLength(200, { message: '店铺地址不能超过 200 个字符' })
@@ -49,6 +65,7 @@ export class UpdateMerchantDto {
 
   @ApiPropertyOptional({ description: '店铺简介' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(500, { message: '店铺简介不能超过 500 个字符' })
   description?: string;

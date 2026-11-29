@@ -74,7 +74,12 @@ export class ProductService {
   }
 
   async create(merchantId: number, dto: CreateProductDto): Promise<ProductResponseDto> {
-    const entity = this.productRepository.create({ ...dto, merchantId });
+    const entity = this.productRepository.create({
+      ...dto,
+      merchantId,
+      category: dto.category?.trim() || null,
+      description: dto.description?.trim() || null,
+    });
     const saved = await this.productRepository.save(entity);
     this.logger.log(`商家 ${merchantId} 新增商品：${saved.name}`);
     return ProductResponseDto.from(saved);
@@ -87,8 +92,8 @@ export class ProductService {
     }
     if (dto.name !== undefined) entity.name = dto.name;
     if (dto.price !== undefined) entity.price = dto.price;
-    if (dto.category !== undefined) entity.category = dto.category ?? null;
-    if (dto.description !== undefined) entity.description = dto.description ?? null;
+    if (dto.category !== undefined) entity.category = dto.category.trim() || null;
+    if (dto.description !== undefined) entity.description = dto.description.trim() || null;
     if (dto.stock !== undefined) entity.stock = dto.stock;
     if (dto.enabled !== undefined) entity.enabled = dto.enabled;
     const saved = await this.productRepository.save(entity);

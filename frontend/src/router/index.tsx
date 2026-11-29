@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import { Spin } from 'antd';
 import { Route, Routes } from 'react-router-dom';
 import StoreLayout from '../layouts/StoreLayout';
 import ConsoleLayout from '../layouts/ConsoleLayout';
@@ -6,31 +8,42 @@ import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Forbidden from '../pages/Forbidden';
 import NotFound from '../pages/NotFound';
-import ConsumerHome from '../pages/role/ConsumerHome';
-import ConsumerOrdersPage from '../pages/role/ConsumerOrdersPage';
-import ConsumerOrderDetailPage from '../pages/role/ConsumerOrderDetailPage';
-import ConsumerAddressPage from '../pages/role/ConsumerAddressPage';
-import ProfilePage from '../pages/role/ProfilePage';
-import StoreDetailPage from '../pages/StoreDetail';
-import MerchantHome from '../pages/role/MerchantHome';
-import MerchantStorePage from '../pages/role/merchant/MerchantStorePage';
-import MerchantProductsPage from '../pages/role/merchant/MerchantProductsPage';
-import MerchantOrdersPage from '../pages/role/merchant/MerchantOrdersPage';
-import MerchantRevenuePage from '../pages/role/merchant/MerchantRevenuePage';
-import RiderHome from '../pages/role/RiderHome';
-import RiderAvailablePage from '../pages/role/rider/RiderAvailablePage';
-import RiderDeliveringPage from '../pages/role/rider/RiderDeliveringPage';
-import RiderHistoryPage from '../pages/role/rider/RiderHistoryPage';
-import AdminHome from '../pages/role/AdminHome';
-import MerchantReview from '../pages/role/MerchantReview';
-import RiderReview from '../pages/role/RiderReview';
-import CategoryManage from '../pages/role/CategoryManage';
-import PlatformStats from '../pages/role/PlatformStats';
 import { GuestOnly, RequireAuth } from './RequireAuth';
+
+// 各角色页面按需加载，避免首页一次下载全部后台代码。
+const StoreDetailPage = lazy(() => import('../pages/StoreDetail'));
+const ConsumerHome = lazy(() => import('../pages/role/ConsumerHome'));
+const ConsumerOrdersPage = lazy(() => import('../pages/role/ConsumerOrdersPage'));
+const ConsumerOrderDetailPage = lazy(() => import('../pages/role/ConsumerOrderDetailPage'));
+const ConsumerAddressPage = lazy(() => import('../pages/role/ConsumerAddressPage'));
+const ProfilePage = lazy(() => import('../pages/role/ProfilePage'));
+const MerchantHome = lazy(() => import('../pages/role/MerchantHome'));
+const MerchantStorePage = lazy(() => import('../pages/role/merchant/MerchantStorePage'));
+const MerchantProductsPage = lazy(() => import('../pages/role/merchant/MerchantProductsPage'));
+const MerchantOrdersPage = lazy(() => import('../pages/role/merchant/MerchantOrdersPage'));
+const MerchantRevenuePage = lazy(() => import('../pages/role/merchant/MerchantRevenuePage'));
+const RiderHome = lazy(() => import('../pages/role/RiderHome'));
+const RiderAvailablePage = lazy(() => import('../pages/role/rider/RiderAvailablePage'));
+const RiderDeliveringPage = lazy(() => import('../pages/role/rider/RiderDeliveringPage'));
+const RiderHistoryPage = lazy(() => import('../pages/role/rider/RiderHistoryPage'));
+const AdminHome = lazy(() => import('../pages/role/AdminHome'));
+const MerchantReview = lazy(() => import('../pages/role/MerchantReview'));
+const RiderReview = lazy(() => import('../pages/role/RiderReview'));
+const CategoryManage = lazy(() => import('../pages/role/CategoryManage'));
+const PlatformStats = lazy(() => import('../pages/role/PlatformStats'));
+
+function RouteLoading() {
+  return (
+    <div style={{ display: 'grid', placeItems: 'center', minHeight: '50vh' }}>
+      <Spin size="large" />
+    </div>
+  );
+}
 
 export default function AppRouter() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
       <Route element={<StoreLayout />}>
         <Route index element={<HomePage />} />
         <Route path="store/:id" element={<StoreDetailPage />} />
@@ -82,6 +95,7 @@ export default function AppRouter() {
 
       <Route path="/403" element={<Forbidden />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

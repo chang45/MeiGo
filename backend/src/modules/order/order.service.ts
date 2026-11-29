@@ -242,21 +242,36 @@ export class OrderService {
   /** 消费者取消待接单订单，并恢复商品库存。 */
   async cancelConsumerOrder(userId: number, id: number): Promise<OrderResponseDto> {
     await this.dataSource.transaction(async (manager) => {
-      const order = await manager.getRepository(Order).findOneBy({ id, customerUserId: userId });
-      if (!order) {
+      const existing = await manager.getRepository(Order).findOneBy({
+        id,
+        customerUserId: userId,
+      });
+      if (!existing) {
         throw new NotFoundException('订单不存在');
       }
-      if (order.status !== 'pending') {
+
+      // 条件更新避免重复点击或并发取消时多次归还库存。
+      const result = await manager
+        .getRepository(Order)
+        .createQueryBuilder()
+        .update(Order)
+        .set({ status: 'cancelled' })
+        .where('id = :id AND customer_user_id = :userId AND status = :status', {
+          id,
+          userId,
+          status: 'pending',
+        })
+        .execute();
+      if (!result.affected) {
         throw new BadRequestException('只有待商家接单的订单可以取消');
       }
+
       const items = await manager.getRepository(OrderItem).find({ where: { orderId: id } });
       for (const item of items) {
         if (item.productId != null) {
           await manager.getRepository(Product).increment({ id: item.productId }, 'stock', item.quantity);
         }
       }
-      order.status = 'cancelled';
-      await manager.save(order);
     });
 
     const order = await this.orderRepository.findOneByOrFail({ id });
@@ -401,11 +416,22 @@ export class OrderService {
 
   /** 商家今日营收：今日完成订单金额、今日订单数、今日完成数。 */
   async getRevenueOverview(merchantId: number): Promise<RevenueOverviewDto> {
+    // 数据库时间字段按 UTC 保存，统计口径统一换算为北京时间。
     const rows = (await this.orderRepository.query(
       `SELECT
-         COALESCE(SUM(CASE WHEN status = 'completed' AND delivered_at::date = CURRENT_DATE THEN amount ELSE 0 END), 0)::float AS "todayRevenue",
-         COUNT(*) FILTER (WHERE create_time::date = CURRENT_DATE)::int AS "todayOrders",
-         COUNT(*) FILTER (WHERE status = 'completed' AND delivered_at::date = CURRENT_DATE)::int AS "todayCompleted"
+         COALESCE(SUM(CASE WHEN status = 'completed'
+           AND (delivered_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Shanghai')::date
+             = (now() AT TIME ZONE 'Asia/Shanghai')::date
+           THEN amount ELSE 0 END), 0)::float AS "todayRevenue",
+         COUNT(*) FILTER (
+           WHERE (create_time AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Shanghai')::date
+             = (now() AT TIME ZONE 'Asia/Shanghai')::date
+         )::int AS "todayOrders",
+         COUNT(*) FILTER (
+           WHERE status = 'completed'
+             AND (delivered_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Shanghai')::date
+               = (now() AT TIME ZONE 'Asia/Shanghai')::date
+         )::int AS "todayCompleted"
        FROM orders
        WHERE merchant_id = $1`,
       [merchantId],

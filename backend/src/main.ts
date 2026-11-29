@@ -4,8 +4,10 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { useUtcTimestampParsing } from './common/utils/pg-timezone';
 
 async function bootstrap() {
+  useUtcTimestampParsing();
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');

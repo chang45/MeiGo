@@ -1,11 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { Trim } from '../../../common/decorators/trim.decorator';
 
 /**
  * 新增商品请求 DTO。
  */
 export class CreateProductDto {
   @ApiProperty({ example: '招牌黄焖鸡' })
+  @Trim()
   @IsString()
   @IsNotEmpty({ message: '商品名称不能为空' })
   @MaxLength(100, { message: '商品名称不能超过 100 个字符' })
@@ -18,12 +20,14 @@ export class CreateProductDto {
 
   @ApiPropertyOptional({ example: '主食' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(50, { message: '分类不能超过 50 个字符' })
   category?: string;
 
   @ApiPropertyOptional({ example: '招牌菜，微辣' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(500, { message: '简介不能超过 500 个字符' })
   description?: string;
