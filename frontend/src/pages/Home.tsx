@@ -122,6 +122,21 @@ export default function Home() {
     setSearchParams(next);
   };
 
+  const clearKeyword = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('keyword');
+    setSearchParams(next);
+  };
+
+  const clearFilters = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('keyword');
+    next.delete('category');
+    setSearchParams(next);
+  };
+
+  const filtersActive = keyword !== '' || category !== '全部';
+
   const openStore = (store: StoreSummary) => {
     navigate(`/store/${store.id}`);
   };
@@ -211,6 +226,25 @@ export default function Home() {
             )}
           </div>
 
+          {filtersActive && (
+            <Space wrap size={8} style={{ marginBottom: 16 }}>
+              <Text type="secondary">当前筛选</Text>
+              {keyword && (
+                <Tag closable color="blue" onClose={clearKeyword}>
+                  关键词：{keyword}
+                </Tag>
+              )}
+              {category !== '全部' && (
+                <Tag closable color="blue" onClose={() => setCategory('全部')}>
+                  分类：{category}
+                </Tag>
+              )}
+              <Button type="link" size="small" style={{ padding: 0 }} onClick={clearFilters}>
+                清除全部
+              </Button>
+            </Space>
+          )}
+
           {loading ? (
             <Row gutter={[20, 20]}>
               {[1, 2, 3, 4, 5, 6].map((key) => (
@@ -286,7 +320,9 @@ export default function Home() {
               ))}
             </Row>
           ) : (
-            <Empty description="没有找到匹配的商家，换个分类或关键词试试" />
+            <Empty description="没有找到匹配的商家，换个分类或关键词试试">
+              {filtersActive && <Button onClick={clearFilters}>清除筛选条件</Button>}
+            </Empty>
           )}
         </section>
       </div>

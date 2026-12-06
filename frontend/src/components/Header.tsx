@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Dropdown, Input, Select, Space, Tag } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -10,7 +10,7 @@ import {
   ShoppingCartOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import LocationModal from './LocationModal';
 import { ROLE_HOME, ROLE_LABELS } from '../types/auth';
 import { useAuthStore } from '../store/auth';
@@ -29,6 +29,26 @@ export default function Header() {
   const [keyword, setKeyword] = useState('');
   const [category, setCategory] = useState('全部');
   const [locationOpen, setLocationOpen] = useState(false);
+  const routerLocation = useLocation();
+  const [searchParams] = useSearchParams();
+  const isHome = routerLocation.pathname === '/';
+
+  // 首页的筛选条件以 URL 为准：地址栏变化（搜索、点击分类、浏览器前进后退）时同步顶栏，避免显示与实际结果不一致。
+  useEffect(() => {
+    if (!isHome) {
+      return;
+    }
+    setKeyword(searchParams.get('keyword') ?? '');
+    setCategory(searchParams.get('category') ?? '全部');
+  }, [isHome, searchParams]);
+
+  // 分类来自远程配置时可能不在内置选项里，这里兜底显示当前名称，避免下拉框显示成空值。
+  const selectOptions = useMemo(() => {
+    if (searchOptions.some((option) => option.value === category)) {
+      return searchOptions;
+    }
+    return [...searchOptions, { value: category, label: category }];
+  }, [category]);
 
   const userMenuItems: MenuProps['items'] = user
     ? [
@@ -85,7 +105,7 @@ export default function Header() {
           <Select
             className="search-select"
             value={category}
-            options={searchOptions}
+            options={selectOptions}
             size="large"
             onChange={setCategory}
           />
